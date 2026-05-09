@@ -127,6 +127,9 @@ export const messages = {
       navbarFontColor: "Navbar-Schriftfarbe",
       navbarPosition: "Navbar-Position",
       fontSize: "Schriftgrösse (px)",
+      fontWeightH1: "Schriftdicke Überschrift 1",
+      fontWeightH2: "Schriftdicke Überschrift 2",
+      fontWeightH3: "Schriftdicke Überschrift 3",
       sideBgColor: "Hintergrundfarbe Seiten",
       midataApiKey: "MiData-API-Schlüssel",
       midataApiKeyInfo: "Wird benötigt, um Lager von MiData abzurufen",
@@ -167,6 +170,9 @@ export const messages = {
       designSettings: "Design-Einstellungen",
       pageSettings: "Seiteneinstellungen",
       midataSettings: "MiData-Einstellungen",
+      raisenowSettings: "RaiseNow Einstellungen",
+      raisenowUuid: "RaiseNow Solution Id",
+      raisenowUuidInfo: "Die Solution Id ist eine fünfstellige Buchstabenkombination.",
       footerSettings: "Footer-Einstellungen",
       alertBannerSettings: "Alert-Banner-Einstellungen",
       showAlertBanner: "Alert-Banner anzeigen",
@@ -325,6 +331,7 @@ export const messages = {
         uploadError: "Fehler beim Hochladen von {name}",
         generalError: "Ein unerwarteter Fehler ist aufgetreten",
       },
+      raisenowTwint: "RaiseNow TWINT"
     },
     page: {
       campDateLabel: "Lagerdatum",
