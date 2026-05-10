@@ -40,10 +40,8 @@
         <SelectComponent
           id="role"
           :label="$t('dashboard.role')"
-          selection="Role"
-          @selectRole="handleSelectRole"
+          v-model="content.role"
           :options="roles"
-          :value="content.role"
         />
       </div>
     </Card>
@@ -120,9 +118,6 @@ export default {
       } catch (e) {
         console.log(e);
       }
-    },
-    handleSelectRole(role) {
-      this.content.role = role;
     },
   },
   async created() {

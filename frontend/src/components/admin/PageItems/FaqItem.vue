@@ -6,12 +6,7 @@
     @startedDragging="$emit('startedDragging')"
     @endedDragging="$emit('endedDragging')"
   >
-    <SelectComponent
-      selection="FaqItem"
-      @selectFaqItem="handleChange"
-      :value="item.faqId"
-      :options="options"
-    />
+    <SelectComponent v-model="selectedValue" :options="options" />
   </DragItemBox>
 </template>
 
@@ -50,12 +45,17 @@ export default {
         console.log(error);
       }
     },
-    handleChange(value) {
-      this.$emit("changeFaq", { faqId: value, id: this.item.id });
+  },
+  computed: {
+    selectedValue: {
+      get() {
+        return this.item.faqId;
+      },
+      set(value) {
+        this.$emit("changeFaq", { faqId: value, id: this.item.id });
+      },
     },
   },
-
-  computed: {},
   async created() {
     await this.getFaqs();
   },

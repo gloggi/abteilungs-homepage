@@ -6,12 +6,7 @@
     @startedDragging="$emit('startedDragging')"
     @endedDragging="$emit('endedDragging')"
   >
-    <SelectComponent
-      selection="GroupEventsItem"
-      @selectGroupEventsItem="handleChange"
-      :value="item.groupId"
-      :options="options"
-    />
+    <SelectComponent v-model="selectedValue" :options="options" />
   </DragItemBox>
 </template>
 
@@ -43,15 +38,20 @@ export default {
         console.log(error);
       }
     },
-    handleChange(value) {
-      this.$emit("changeGroupEvents", {
-        groupEventsId: value,
-        id: this.item.id,
-      });
+  },
+  computed: {
+    selectedValue: {
+      get() {
+        return this.item.groupId;
+      },
+      set(value) {
+        this.$emit("changeGroupEvents", {
+          groupEventsId: value,
+          id: this.item.id,
+        });
+      },
     },
   },
-
-  computed: {},
   async created() {
     await this.getGroups();
   },

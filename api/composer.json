@@ -10,13 +10,13 @@
         "intervention/image": "^2.7",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
-        "laravel/scout": "^10.8",
+        "laravel/scout": "^11.1",
         "laravel/socialite": "^5.11",
         "laravel/tinker": "^2.8",
         "orangehill/iseed": "^3.0",
         "sentry/sentry-laravel": "^4.24",
         "spatie/laravel-permission": "^6.2",
-        "spatie/pdf-to-image": "^1.2"
+        "spatie/pdf-to-image": "^3.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
