@@ -1,5 +1,8 @@
 <template>
-  <div class="flex h-[75vh] flex-col gap-6 md:flex-row">
+  <div
+    class="flex flex-col gap-6 md:flex-row"
+    :class="hideActions ? 'h-full' : 'h-[75vh]'"
+  >
     <Card
       class="flex h-full w-full items-center justify-center overflow-hidden bg-gray-50/50 md:w-2/3"
     >
@@ -102,7 +105,7 @@
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 shrink-0">
+      <div v-if="!hideActions" class="flex justify-end gap-2 shrink-0">
         <ButtonComponent
           variant="destructive"
           size="icon"
@@ -146,6 +149,10 @@ export default {
       required: true,
     },
     cacheBust: [Number, String],
+    hideActions: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
