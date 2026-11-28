@@ -15,6 +15,7 @@ class DeployController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         Artisan::call('storage:link');
+        Artisan::call('storage:protect');
         Artisan::call('migrate', ['--force' => true]);
 
         if (env('SEED_DB') === true) {

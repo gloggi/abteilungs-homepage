@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -37,7 +39,7 @@ class UserController extends Controller
 
     public function show($id)
     {
-        $user = User::with('roles')->with('groups')->find($id);
+        $user = User::with('roles')->with('groups')->findOrFail($id);
         if ($user->hasRole('admin')) {
             $user->role = 1;
         } elseif ($user->hasRole('unitleader')) {
@@ -64,24 +66,39 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, $id)
     {
-        $user = User::find($id);
+        $user = User::findOrFail($id);
         $validated = $request->validated();
-        $user->update($validated);
-        $user->roles()->detach();
-        if ($request['role'] == 1) {
-            $user->assignRole('admin');
-        } elseif ($request['role'] == 2) {
-            $user->assignRole('unitleader');
-        }
-        $user->save();
-        $user->groups()->sync($validated['groups']);
+        $isSelf = $user->is(Auth::user());
 
-        return response()->json($user);
+        DB::transaction(function () use ($user, $validated, $isSelf) {
+            $user->update(Arr::except($validated, ['role', 'groups']));
+
+            // Die eigene Rolle darf nicht geändert werden (kein Aussperren, keine Selbst-Eskalation).
+            if (! $isSelf) {
+                $role = $validated['role'] ?? null;
+                if ($role == 1) {
+                    $user->syncRoles(['admin']);
+                } elseif ($role == 2) {
+                    $user->syncRoles(['unitleader']);
+                } else {
+                    $user->syncRoles([]);
+                }
+            }
+
+            if (array_key_exists('groups', $validated)) {
+                $user->groups()->sync($validated['groups']);
+            }
+        });
+
+        return response()->json($user->fresh(['roles', 'groups']));
     }
 
     public function destroy($id)
     {
-        $user = User::find($id);
+        $user = User::findOrFail($id);
+        if ($user->is(Auth::user())) {
+            return response()->json(['message' => 'Der eigene Account kann nicht gelöscht werden.'], 403);
+        }
         $user->delete();
 
         return response()->json('User removed successfully');

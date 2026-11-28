@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
@@ -13,6 +14,7 @@ class Section extends Model
     protected $fillable = ['name', 'description', 'from_age', 'to_age', 'file_id', 'file_ids', 'color', 'sort', 'is_visible'];
 
     protected $casts = [
+        'description' => SafeHtml::class,
         'is_visible' => 'boolean',
     ];
 

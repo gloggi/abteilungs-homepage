@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\File;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Imagick;
@@ -12,6 +13,27 @@ use Intervention\Image\ImageManagerStatic as Image;
 
 class FileController extends Controller
 {
+    private const ALLOWED_EXTENSIONS = 'jpeg,png,jpg,gif,svg,pdf,ico,docx,xlsx,pptx,mp3,mp4,zip';
+
+    private function fileRules(): array
+    {
+        // `mimes` prüft den aus dem Inhalt erkannten Typ, `extensions` die Dateiendung.
+        // Beide zusammen verhindern, dass z. B. ein JPEG-Polyglot als .html/.php abgelegt wird.
+        return [
+            'file',
+            'max:50000',
+            'mimes:'.self::ALLOWED_EXTENSIONS,
+            'extensions:'.self::ALLOWED_EXTENSIONS,
+        ];
+    }
+
+    private static function normalizeExtension(string $extension): string
+    {
+        $extension = strtolower($extension);
+
+        return $extension === 'jpeg' ? 'jpg' : $extension;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->input('per_page', 1000);
@@ -41,13 +63,15 @@ class FileController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'file' => 'required|mimes:jpeg,png,jpg,gif,svg,pdf,ico,svg,docx,xlsx,pptx,mp3,mp4,zip|max:50000',
+            'file' => ['required', ...$this->fileRules()],
             'category' => 'string|max:255',
         ]);
 
         $fileData = $request->file('file');
+        // Die Endung ist durch die Validierung auf die Allowlist beschränkt.
+        $extension = strtolower($fileData->getClientOriginalExtension());
 
-        $filename = time().'_'.rand().'.'.$fileData->getClientOriginalExtension();
+        $filename = time().'_'.rand().'.'.$extension;
         $category = $validatedData['category'];
         $filePath = 'public/uploads/'.$filename;
         $name = implode('.', array_slice(explode('.', $fileData->getClientOriginalName()), 0, -1));
@@ -55,7 +79,7 @@ class FileController extends Controller
         $user = Auth::user();
         $newFile = new File;
         $newFile->path = $filePath;
-        $newFile->extension = $fileData->getClientOriginalExtension();
+        $newFile->extension = $extension;
         $newFile->category = $category;
         $newFile->name = $name;
         if (! $user->hasRole('admin')) {
@@ -89,9 +113,14 @@ class FileController extends Controller
         $validatedData = $request->validate([
             'name' => 'string|max:255',
             'category' => 'string|max:255',
+            'file' => ['sometimes', ...$this->fileRules()],
         ]);
         $fileData = $request->file('file');
         $file = File::findOrFail($id);
+        // Die Ersatzdatei wird unter dem bisherigen Dateinamen gespeichert, sie muss also denselben Typ haben.
+        if ($fileData && self::normalizeExtension($fileData->getClientOriginalExtension()) !== self::normalizeExtension($file->extension)) {
+            return response()->json(['message' => 'Die Ersatzdatei muss denselben Dateityp haben ('.$file->extension.').'], 422);
+        }
         $user = Auth::user()->load('groups');
         $userGroupIds = $user->groups->pluck('id');
         $userHasGroupId = $userGroupIds->contains($file->group_id);
@@ -100,16 +129,16 @@ class FileController extends Controller
                 return response()->json(['message' => 'You are not allowed to update this file'], 403);
             }
         }
-        $file->update($validatedData);
+        $file->update(Arr::except($validatedData, ['file']));
         if ($fileData) {
-            Storage::disk('public')->delete($file->path);
+            Storage::disk('public')->delete(str_replace('/storage/', '', $file->path));
             if ($file->thumbnail) {
                 Storage::disk('public')->delete(str_replace('/storage/', '', $file->thumbnail));
             }
             $splitted = explode('/', $file->path);
             $filename = end($splitted);
             $this->storeFileAndCreateThumbnail($fileData, $filename, $file);
-
+            $file->save();
         }
 
         return response()->json(['message' => 'File updated successfully']);

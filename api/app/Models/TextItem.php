@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 
@@ -10,6 +11,10 @@ class TextItem extends Model
     use Searchable;
 
     protected $fillable = ['title', 'body', 'page_id', 'blog_post_id', 'sort', 'section_id', 'group_id'];
+
+    protected $casts = [
+        'body' => SafeHtml::class,
+    ];
 
     protected $appends = ['type', 'logoCircle'];
 

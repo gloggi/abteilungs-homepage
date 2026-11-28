@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Casts\SafeHtml;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
@@ -28,6 +30,11 @@ class Camp extends Model
         'start_time',
         'finish_date',
         'finish_time',
+    ];
+
+    protected $casts = [
+        'description' => SafeHtml::class,
+        'custom_description' => SafeHtml::class,
     ];
 
     protected $dates = [
@@ -66,7 +73,7 @@ class Camp extends Model
             return null;
         }
 
-        return \Carbon\Carbon::parse($this->start_date.' '.($this->start_time ?? '00:00:00'));
+        return Carbon::parse($this->start_date.' '.($this->start_time ?? '00:00:00'));
     }
 
     public function getFinishAtAttribute()
@@ -75,6 +82,6 @@ class Camp extends Model
             return null;
         }
 
-        return \Carbon\Carbon::parse($this->finish_date.' '.($this->finish_time ?? '00:00:00'));
+        return Carbon::parse($this->finish_date.' '.($this->finish_time ?? '00:00:00'));
     }
 }

@@ -10,7 +10,7 @@
       >
         <img :src="backendURL + section.file?.path" class="w-[60%] h-[60%]" />
       </div>
-      <div v-html="section.description" v-router-link></div>
+      <div v-html="$sanitizeHtml(section.description)" v-router-link></div>
     </ContentWrapper>
   </div>
 </template>

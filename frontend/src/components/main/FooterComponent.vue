@@ -56,7 +56,7 @@
           </h2>
           <div
             class="text-white pl-6 pt-5"
-            v-html="formatFooterText(settings?.contactInFooter)"
+            v-html="$sanitizeHtml(formatFooterText(settings?.contactInFooter))"
             v-router-link
           ></div>
         </div>
