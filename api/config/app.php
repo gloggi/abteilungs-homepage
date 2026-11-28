@@ -18,6 +18,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Maximum number of API requests per minute and user/IP.
+    | Raise it locally when running the Playwright tests.
+    */
+    'api_rate_limit' => env('API_RATE_LIMIT', 60),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

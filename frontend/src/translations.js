@@ -250,6 +250,7 @@ export const messages = {
       deleteFile: "Datei löschen",
       updateFile: "Datei aktualisieren",
       menuUpdated: "Das Menü wurde erfolgreich aktualisiert.",
+      settingsUpdated: "Die Einstellungen wurden erfolgreich gespeichert.",
       menuItemDeleted: "Der Menüpunkt wurde erfolgreich gelöscht.",
       footerLinkAdded: "Der Fusszeilenlink wurde erfolgreich hinzugefügt.",
       footerLinkError: "Der Fusszeilenlink hat keinen Titel oder gültige URL.",

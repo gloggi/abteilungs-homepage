@@ -203,7 +203,7 @@
       </div>
 
       <div class="p-4 border-t border-gray-800 bg-gray-900/50">
-        <SidebarItem @click="logout" to="" :icon="icons.faDoorOpen">
+        <SidebarItem @click="logout" :icon="icons.faDoorOpen">
           {{ $t("dashboard.logout") }}
         </SidebarItem>
       </div>

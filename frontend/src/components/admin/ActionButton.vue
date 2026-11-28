@@ -25,6 +25,7 @@
     <ButtonComponent
       :variant="buttonVariant"
       :size="buttonSize"
+      :aria-label="toolTipText || undefined"
       @mouseover="showTooltip"
       @mouseleave="hideTooltip"
       @click="$emit('click')"

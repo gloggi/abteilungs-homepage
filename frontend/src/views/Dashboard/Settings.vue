@@ -333,7 +333,7 @@ export default {
     async updateSettings() {
       try {
         await this.callApi("put", "settings", this.modifiableSettings);
-        this.notifyUser("Settings Updated");
+        this.notifyUser(this.$t("dashboard.settingsUpdated"));
       } catch (e) {
         if (e.response.status === 422) {
           this.errors = e.response.data.errors;
