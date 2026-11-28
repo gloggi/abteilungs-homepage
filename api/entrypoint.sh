@@ -13,6 +13,7 @@ if [[ ! -f .env ]]; then
 fi
 
 php artisan storage:link
+php artisan storage:protect
 chmod 777 -R storage bootstrap/cache
 
 php artisan db:wait

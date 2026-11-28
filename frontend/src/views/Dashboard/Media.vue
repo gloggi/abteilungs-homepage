@@ -319,7 +319,10 @@ export default {
         this.notifyUser(this.$t("dashboard.itemUpdated"));
       } catch (e) {
         console.error(e);
-        this.notifyUser("Error replacing file", "error");
+        this.notifyUser(
+          e.response?.data?.message || "Error replacing file",
+          "error",
+        );
       }
     },
   },

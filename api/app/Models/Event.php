@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
@@ -15,6 +16,8 @@ class Event extends Model
     ];
 
     protected $casts = [
+        'description' => SafeHtml::class,
+        'take_with_you' => SafeHtml::class,
         'start_time' => 'datetime',
         'end_time' => 'datetime',
     ];

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BlogPostsController;
 use App\Http\Controllers\CampController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\MetaController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebFormController;
 use Illuminate\Support\Facades\Route;
@@ -43,11 +45,12 @@ Route::group(['middleware' => ['auth:sanctum', 'roleOr:admin,unitleader']], func
     Route::get('/users', [UserController::class, 'index']);
 });
 
-// Route::get('/users', [UserController::class, 'index']);
-Route::get('/users/{id}', [UserController::class, 'show']);
-Route::post('/users', [UserController::class, 'store']);
-Route::put('/users/{id}', [UserController::class, 'update']);
-Route::delete('/users/{id}', [UserController::class, 'destroy']);
+Route::group(['middleware' => ['auth:sanctum', 'role:admin']], function () {
+    Route::get('/users/{id}', [UserController::class, 'show']);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::put('/users/{id}', [UserController::class, 'update']);
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
+});
 
 Route::get('/groups', [GroupController::class, 'index']);
 Route::get('/groups/{id}', [GroupController::class, 'show']);
@@ -157,19 +160,19 @@ Route::group(['middleware' => ['auth:sanctum', 'roleOr:admin,unitleader']], func
 
 Route::post('/webforms', [WebFormController::class, 'store']);
 
-Route::get('/blogposts', [\App\Http\Controllers\BlogPostsController::class, 'index']);
-Route::get('/blogposts/{id}', [\App\Http\Controllers\BlogPostsController::class, 'show']);
+Route::get('/blogposts', [BlogPostsController::class, 'index']);
+Route::get('/blogposts/{id}', [BlogPostsController::class, 'show']);
 
 Route::group(['middleware' => ['auth:sanctum', 'roleOr:admin,unitleader']], function () {
-    Route::post('/blogposts', [\App\Http\Controllers\BlogPostsController::class, 'store']);
-    Route::put('/blogposts/{id}', [\App\Http\Controllers\BlogPostsController::class, 'update']);
-    Route::delete('/blogposts/{id}', [\App\Http\Controllers\BlogPostsController::class, 'destroy']);
+    Route::post('/blogposts', [BlogPostsController::class, 'store']);
+    Route::put('/blogposts/{id}', [BlogPostsController::class, 'update']);
+    Route::delete('/blogposts/{id}', [BlogPostsController::class, 'destroy']);
 
-    Route::get('/tags', [\App\Http\Controllers\TagController::class, 'index']);
-    Route::get('/tags/{id}', [\App\Http\Controllers\TagController::class, 'show']);
-    Route::post('/tags', [\App\Http\Controllers\TagController::class, 'store']);
-    Route::put('/tags/{id}', [\App\Http\Controllers\TagController::class, 'update']);
-    Route::delete('/tags/{id}', [\App\Http\Controllers\TagController::class, 'destroy']);
+    Route::get('/tags', [TagController::class, 'index']);
+    Route::get('/tags/{id}', [TagController::class, 'show']);
+    Route::post('/tags', [TagController::class, 'store']);
+    Route::put('/tags/{id}', [TagController::class, 'update']);
+    Route::delete('/tags/{id}', [TagController::class, 'destroy']);
 });
 
 Route::post('/deploy', [DeployController::class, 'runCommands']);

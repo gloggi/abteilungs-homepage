@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Model;
 
 class Setting extends Model
@@ -32,6 +33,10 @@ class Setting extends Model
         'font_weight_heading_2',
         'font_weight_heading_3',
         'raisenow_uuid',
+    ];
+
+    protected $casts = [
+        'contact_in_footer' => SafeHtml::class,
     ];
 
     public function divisionLogo()

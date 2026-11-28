@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 
@@ -10,6 +11,10 @@ class Form extends Model
     use Searchable;
 
     protected $fillable = ['name', 'email', 'subject', 'group_id', 'enable_autoresponse', 'autoresponse_subject', 'autoresponse_message', 'autoresponse_email_field_uuid'];
+
+    protected $casts = [
+        'autoresponse_message' => SafeHtml::class,
+    ];
 
     public function textFields()
     {

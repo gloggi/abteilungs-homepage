@@ -37,7 +37,7 @@
             </p>
             <div
               v-if="camp.customDescription"
-              v-html="camp.customDescription"
+              v-html="$sanitizeHtml(camp.customDescription)"
               v-router-link
             ></div>
             <p v-else-if="camp.description" class="main-text text-xl">

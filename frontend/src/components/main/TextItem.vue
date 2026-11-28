@@ -6,7 +6,7 @@
       class="hidden md:flex"
     />
     <HeadingTwo class="text-primary">{{ item.title }}</HeadingTwo>
-    <div v-html="item.body" v-router-link></div>
+    <div v-html="$sanitizeHtml(item.body)" v-router-link></div>
   </ContentWrapper>
 </template>
 <script>

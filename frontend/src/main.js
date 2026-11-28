@@ -7,6 +7,7 @@ import "./assets/tailwind.css";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { messages } from "./translations.js";
 import { createI18n } from "vue-i18n";
+import { sanitizeHtml } from "./utils/sanitizeHtml.js";
 
 const i18n = createI18n({
   locale: window.navigator.language,
@@ -30,6 +31,7 @@ const app = createApp(App)
   .use(i18n)
   .mixin(mixin)
   .component("font-awesome-icon", FontAwesomeIcon);
+app.config.globalProperties.$sanitizeHtml = sanitizeHtml;
 app.directive("router-link", {
   mounted(el) {
     el.addEventListener("click", (event) => {

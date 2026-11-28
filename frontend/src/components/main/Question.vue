@@ -10,7 +10,7 @@
       <Transition @beforeEnter="beforeEnter" @enter="enter" @leave="leave">
         <div v-if="show" class="h-full bg-white rounded-b-lg">
           <div class="p-3">
-            <div v-html="question.answer" v-router-link></div>
+            <div v-html="$sanitizeHtml(question.answer)" v-router-link></div>
           </div>
         </div>
       </Transition>

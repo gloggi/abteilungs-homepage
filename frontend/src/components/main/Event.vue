@@ -60,7 +60,10 @@
               :markerTexts="mapMarkerTexts"
             />
             <div class="p-3">
-              <div v-html="event.description" v-router-link></div>
+              <div
+                v-html="$sanitizeHtml(event.description)"
+                v-router-link
+              ></div>
               <p class="main-text" v-if="event.user">
                 {{ $t("page.contactMessage") }}
                 <a
@@ -82,7 +85,7 @@
               </h4>
               <div
                 v-if="event.takeWithYou"
-                v-html="event.takeWithYou"
+                v-html="$sanitizeHtml(event.takeWithYou)"
                 v-router-link
               ></div>
               <h4

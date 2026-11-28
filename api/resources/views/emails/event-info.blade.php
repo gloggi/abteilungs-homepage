@@ -10,5 +10,5 @@
                       {{ $subject }}
                       @endif
                     </h1>
-<p> {!! $text !!}</p>
+<p> {!! \App\Support\HtmlSanitizer::clean($text) !!}</p>
 @include('emails.components.footer', ['hideAutoGeneration' => true])

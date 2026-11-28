@@ -10,5 +10,5 @@
                       {{ $title }}
                       @endif
                     </h1>
-<p> {!! $autoresponseMessage !!}</p>
+<p> {!! \App\Support\HtmlSanitizer::clean($autoresponseMessage) !!}</p>
 @include('emails.components.footer')
