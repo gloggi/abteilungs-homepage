@@ -102,7 +102,7 @@ export default {
       }));
     },
     groups() {
-      return this.$store.state.groups.groups;
+      return this.$store.state.groups.groups.filter((g) => g.isVisible);
     },
   },
   async created() {
