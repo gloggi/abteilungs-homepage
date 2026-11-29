@@ -33,9 +33,8 @@
           :label="$t('dashboard.slug')"
           :prefix="baseUrl + 'blog/'"
           v-model="content.slug"
+          :savedValue="savedSlug"
           :errors="errors.slug"
-          :toolTipText="$t('dashboard.editSlug')"
-          ref="slugInput"
         />
         <TextInput
           type="date"
@@ -279,6 +278,7 @@ export default {
       loadedKey: 0,
       errors: {},
       isDragging: false,
+      savedSlug: null,
       icons: {
         faEye,
         faCopy,
@@ -315,6 +315,7 @@ export default {
           `/blogposts/${this.contentId}`,
         );
         this.content = response.data;
+        this.savedSlug = this.content.slug || "";
         if (this.content.publishedAt) {
           this.content.publishedAt = this.content.publishedAt.slice(0, 10);
         }
@@ -481,9 +482,7 @@ export default {
       }
     },
     handleUpdatedItem() {
-      if (this.$refs.slugInput) {
-        this.$refs.slugInput.cancelEditing();
-      }
+      this.savedSlug = this.content.slug || "";
     },
     visitPost() {
       if (!this.content.slug) {
@@ -506,6 +505,7 @@ export default {
       immediate: true,
       handler: function () {
         this.content = { pageItems: [] };
+        this.savedSlug = null;
         this.getBlogPost();
       },
     },

@@ -1,28 +1,42 @@
 <template>
-  <div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-      <div v-for="(image, i) in preSelectedImages" :key="i" class="relative">
-        <button
-          @click="removeSelectedImage(image)"
-          class="absolute bottom-1 right-1"
-        >
-          <font-awesome-icon :icon="icons.faTrash" class="w-3 p-1 text-white" />
-        </button>
+  <div class="space-y-2">
+    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <li
+        v-for="image in preSelectedImages"
+        :key="image.id"
+        class="group relative overflow-hidden rounded-md border border-gray-200 bg-gray-50"
+      >
         <img
           :src="`${backendURL}${image.thumbnail}`"
-          class="w-full h-32 object-cover rounded-md"
+          :alt="image.name || ''"
+          class="w-full object-cover"
+          :class="aspectClass"
         />
-      </div>
-      <button
-        @click="showModal = true"
-        class="rounded-md border border-gray-200 flex justify-center items-center h-32"
-      >
-        <font-awesome-icon
-          :icon="icons.faPlus"
-          class="h-6 w-6 p-5 text-gray-500"
-        />
-      </button>
-    </div>
+        <div
+          class="absolute right-2 top-2 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+        >
+          <ActionButton
+            variant="outline-solid"
+            :toolTipText="$t('dashboard.removeImage')"
+            @click="removeSelectedImage(image)"
+          >
+            <font-awesome-icon :icon="icons.faXmark" class="h-4 w-4" />
+            <span class="sr-only">{{ $t("dashboard.removeImage") }}</span>
+          </ActionButton>
+        </div>
+      </li>
+      <li>
+        <button
+          type="button"
+          @click="showModal = true"
+          class="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 bg-white text-sm font-medium text-gray-500 ring-offset-white transition-colors hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2"
+          :class="aspectClass"
+        >
+          <font-awesome-icon :icon="icons.faPlus" class="h-4 w-4" />
+          {{ $t("dashboard.addImage") }}
+        </button>
+      </li>
+    </ul>
     <InfoField v-if="info" :info="info" />
     <MediaModal
       v-if="showModal"
@@ -36,26 +50,32 @@
 </template>
 
 <script>
-import { faXmark, faTrash, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faXmark, faPlus } from "@fortawesome/free-solid-svg-icons";
 import MediaModal from "./MediaModal.vue";
 import InfoField from "./InfoField.vue";
+import ActionButton from "./ActionButton.vue";
 
 export default {
-  components: { MediaModal, InfoField },
+  components: { MediaModal, InfoField, ActionButton },
   props: ["item", "modelValue", "info"],
   emits: ["changeImages"],
   data() {
     return {
-      imageItem: undefined,
       showModal: false,
       preSelectedImages: undefined,
-      selectedImages: undefined,
       icons: {
         faXmark,
-        faTrash,
         faPlus,
       },
     };
+  },
+  computed: {
+    // Preview the crop the visitor will see on pages: 16:9 for the big
+    // header, 32:9 for the small one. Items without that option use 16:9.
+    aspectClass() {
+      if (!this.item || !("bigHeader" in this.item)) return "aspect-video";
+      return this.item.bigHeader ? "aspect-video" : "aspect-[32/9]";
+    },
   },
   methods: {
     selectHandler(selectedImages) {
@@ -69,11 +89,8 @@ export default {
       this.selectHandler(this.preSelectedImages);
     },
   },
-  computed: {},
   created() {
     this.preSelectedImages = this.item.files;
   },
 };
 </script>
-
-<style></style>

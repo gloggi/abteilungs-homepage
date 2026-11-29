@@ -95,9 +95,16 @@ export const messages = {
       tag: "Tag",
       slug: "Slug",
       editSlug: "Slug bearbeiten",
+      slugChangedWarning:
+        "Bestehende Links auf die alte Adresse funktionieren nach dem Speichern nicht mehr.",
+      reset: "Zurücksetzen",
+      addImage: "Bild hinzufügen",
+      removeImage: "Bild entfernen",
       menuFooterLinks: "Menü- und Fusszeilenlinks",
       route: "Permalink",
       showBigHeader: "Grosses Header anzeigen",
+      showBigHeaderDescription:
+        "Bildfüllender Header im Format 16:9. Sonst ein schmaler Header im Format 32:9.",
       textItem: "Textelement",
       imageItem: "Bildelement",
       filesItem: "Dateielement",
@@ -186,6 +193,8 @@ export const messages = {
       groupEventsItem: "Gruppenaktivitäten-Element",
       blogPostsItem: "Blog-Beiträge-Element",
       isGroupPage: "Ist eine Gruppenseite?",
+      isGroupPageDescription:
+        "Die Seite gehört zu einer Gruppe und wird unter deren Adresse angezeigt.",
       clickToAddPageItem:
         "Klicke hier, um ein neues Seitenelement hinzuzufügen",
       dropPageItemHere: "Ziehe ein Element hierher, um es zu verschieben",
@@ -267,6 +276,8 @@ export const messages = {
       emailSent: "Das E-Mail wurde erfolgreich gesendet.",
       password: "Passwort",
       passwordProtected: "Passwortgeschützt",
+      passwordProtectedDescription:
+        "Besucher müssen ein Passwort eingeben, um die Seite zu sehen.",
       passwordInfo:
         "Das Passwort wird verschlüsselt gespeichert und wird deshalb nicht angezeigt auch wenn es bereits gesetzt wurde.",
       editPage: "Diese Seite bearbeiten",

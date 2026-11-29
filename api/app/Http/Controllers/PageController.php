@@ -6,6 +6,8 @@ use App\Http\Requests\StorePageRequest;
 use App\Http\Requests\UpdatePageRequest;
 use App\Models\Page;
 use App\Models\TextItem;
+use App\Services\PageItemService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +18,7 @@ class PageController extends Controller
 {
     protected $pageItemService;
 
-    public function __construct(\App\Services\PageItemService $pageItemService)
+    public function __construct(PageItemService $pageItemService)
     {
         $this->pageItemService = $pageItemService;
     }
@@ -57,7 +59,8 @@ class PageController extends Controller
         $page->load('files');
 
         if ($page->password) {
-            $token = $request->header('X-Page-Token');
+            // The frontend sends the token from /pages/token as ?token=.
+            $token = $request->header('X-Page-Token') ?? $request->query('token');
             $authorized = $this->checkToken($token, $page->id);
 
             if (! $authorized) {
@@ -71,7 +74,12 @@ class PageController extends Controller
             }
 
             if (! $authorized) {
-                return response()->json(['error' => 'Password required'], 403);
+                // Return the page shell (title, header) with only a password
+                // form. The frontend renders it via PasswordItem.
+                $pageData = $page->toArray();
+                $pageData['page_items'] = [['id' => 0, 'type' => 'passwordItem']];
+
+                return response()->json($pageData);
             }
         }
 
@@ -207,10 +215,9 @@ class PageController extends Controller
             return response()->json(['error' => 'Page not found'], 404);
         }
 
-        $password = $request->input('password');
-        error_log($page->password);
+        $password = (string) $request->input('password');
 
-        if (! Hash::check($password, $page->password)) {
+        if (! $page->password || ! Hash::check($password, $page->password)) {
             return response()->json(['error' => 'Invalid password'], 403);
         }
 
@@ -230,7 +237,11 @@ class PageController extends Controller
         if (! $token) {
             return false;
         }
-        $payload = Crypt::decrypt($token);
+        try {
+            $payload = Crypt::decrypt($token);
+        } catch (DecryptException $e) {
+            return false;
+        }
 
         if (Carbon::now()->timestamp > $payload['expires_at'] || $payload['page_id'] !== $pageId) {
             return false;

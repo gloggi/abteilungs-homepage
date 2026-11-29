@@ -21,66 +21,79 @@
         </ActionButton>
       </template>
     </ItemHeaderTemplate>
-    <Card class="space-y-2">
+    <Card class="space-y-4">
       <TextInput
         id="title"
         :label="$t('dashboard.title')"
         v-model="content.title"
         :errors="errors.title"
       />
-      <div class="flex flex-col md:flex-row items-start gap-4">
-        <div v-if="!isGroupPage" class="flex w-full flex-col gap-1.5">
-          <SlugInput
-            :label="$t('dashboard.route')"
-            :prefix="baseUrl"
-            v-model="content.route"
-            :errors="errors.route"
-            :toolTipText="$t('dashboard.editRoute')"
-            ref="routeInput"
-          />
-          <InfoField :info="$t('dashboard.infoRootDirectory')" />
-        </div>
-        <CheckBox
-          class="md:text-nowrap"
-          :label="$t('dashboard.isGroupPage')"
-          v-model="isGroupPage"
+      <div v-if="!isGroupPage" class="flex flex-col gap-1.5">
+        <SlugInput
+          :label="$t('dashboard.route')"
+          :prefix="baseUrl"
+          v-model="content.route"
+          :savedValue="savedRoute"
+          :errors="errors.route"
         />
-        <CheckBox
-          class="md:text-nowrap"
-          :label="$t('dashboard.passwordProtected')"
-          v-model="content.passwordProtected"
-        />
+        <InfoField :info="$t('dashboard.infoRootDirectory')" />
       </div>
-      <SelectComponent
-        v-if="isGroupPage"
-        id="group"
-        :label="$t('dashboard.group')"
-        :options="groups"
-        v-model="content.groupId"
-        :errors="errors.groupId"
-      />
-      <div>
-        <TextInput
-          v-if="content.passwordProtected"
-          id="password"
-          :label="$t('dashboard.password')"
-          v-model="content.password"
-          :errors="errors.password"
-          :info="$t('dashboard.passwordInfo')"
-        />
-      </div>
-      <CheckBox
-        :label="$t('dashboard.showBigHeader')"
-        v-model="content.bigHeader"
-      />
 
-      <FormLabel>{{ $t("dashboard.headerImages") }}</FormLabel>
-      <BannerImageSelector
-        :key="loadedKey"
-        :info="$t('dashboard.infoAspectRatio')"
-        :item="content"
-        @changeImages="changeHeaderImages"
-      />
+      <div class="divide-y divide-gray-200 rounded-md border border-gray-200">
+        <div class="space-y-4 p-4">
+          <CheckBox
+            id="isGroupPage"
+            inline
+            :label="$t('dashboard.isGroupPage')"
+            :description="$t('dashboard.isGroupPageDescription')"
+            v-model="isGroupPage"
+          />
+          <SelectComponent
+            v-if="isGroupPage"
+            id="group"
+            :label="$t('dashboard.group')"
+            :options="groups"
+            v-model="content.groupId"
+            :errors="errors.groupId"
+          />
+        </div>
+        <div class="space-y-4 p-4">
+          <CheckBox
+            id="passwordProtected"
+            inline
+            :label="$t('dashboard.passwordProtected')"
+            :description="$t('dashboard.passwordProtectedDescription')"
+            v-model="content.passwordProtected"
+          />
+          <TextInput
+            v-if="content.passwordProtected"
+            id="password"
+            :label="$t('dashboard.password')"
+            v-model="content.password"
+            :errors="errors.password"
+            :info="$t('dashboard.passwordInfo')"
+          />
+        </div>
+        <div class="p-4">
+          <CheckBox
+            id="bigHeader"
+            inline
+            :label="$t('dashboard.showBigHeader')"
+            :description="$t('dashboard.showBigHeaderDescription')"
+            v-model="content.bigHeader"
+          />
+        </div>
+      </div>
+
+      <div>
+        <FormLabel>{{ $t("dashboard.headerImages") }}</FormLabel>
+        <BannerImageSelector
+          :key="loadedKey"
+          :info="$t('dashboard.infoAspectRatio')"
+          :item="content"
+          @changeImages="changeHeaderImages"
+        />
+      </div>
     </Card>
     <AddPageItem
       @changeOrder="changeOrder"
@@ -303,6 +316,7 @@ export default {
       },
       groups: [],
       isGroupPage: false,
+      savedRoute: null,
     };
   },
   async created() {
@@ -327,6 +341,7 @@ export default {
         }
         const response = await this.callApi("get", `/pages/${this.contentId}`);
         this.content = response.data;
+        this.savedRoute = this.content.route || "";
         this.isGroupPage = !!this.content.groupId;
         this.loadedKey++;
       } catch (e) {
@@ -516,9 +531,7 @@ export default {
       }
     },
     handleUpdatedItem() {
-      if (this.$refs.routeInput) {
-        this.$refs.routeInput.cancelEditing();
-      }
+      this.savedRoute = this.content.route || "";
     },
   },
   watch: {
@@ -531,6 +544,7 @@ export default {
       imediade: true,
       handler: function () {
         this.content = {};
+        this.savedRoute = null;
         this.getPage();
       },
     },
