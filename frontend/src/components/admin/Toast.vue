@@ -34,13 +34,16 @@
           </div>
         </div>
       </div>
-      <button
-        @click="dismiss(notification.id)"
-        class="absolute right-2 top-2 rounded-md p-1 transition-colors focus:outline-hidden focus:ring-2 focus:ring-gray-400 group-hover:opacity-100"
-        :class="closeButtonClasses(notification.variant)"
-      >
-        <font-awesome-icon :icon="icons.faXmark" class="h-4 w-4" />
-      </button>
+      <div class="absolute right-2 top-2">
+        <ButtonComponent
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="$t('dashboard.close')"
+          @click="dismiss(notification.id)"
+        >
+          <font-awesome-icon :icon="icons.faXmark" />
+        </ButtonComponent>
+      </div>
     </div>
   </TransitionGroup>
 </template>
@@ -52,9 +55,11 @@ import {
   faInfoCircle,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
+import ButtonComponent from "./ButtonComponent.vue";
 
 export default {
   name: "Toast",
+  components: { ButtonComponent },
   data() {
     return {
       icons: {
@@ -93,9 +98,6 @@ export default {
         default:
           return "text-gray-600";
       }
-    },
-    closeButtonClasses() {
-      return "text-gray-500 hover:text-gray-900";
     },
     getIcon(variant) {
       switch (variant) {

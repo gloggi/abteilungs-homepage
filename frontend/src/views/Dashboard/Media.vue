@@ -3,7 +3,7 @@
     <PageHeader :title="$t('dashboard.media')">
       <template #actions>
         <ButtonComponent @click="showUploadModal = true">
-          <font-awesome-icon :icon="icons.faPlus" class="mr-2 h-4 w-4" />
+          <font-awesome-icon :icon="icons.faPlus" />
           {{ $t("dashboard.uploadFile") }}
         </ButtonComponent>
       </template>

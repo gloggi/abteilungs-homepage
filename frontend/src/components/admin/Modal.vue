@@ -8,13 +8,16 @@
         class="relative w-full grid gap-4 rounded-xl bg-white p-6 shadow-2xl border border-gray-100 duration-200 sm:rounded-xl"
         :class="maxWidthClass"
       >
-        <button
-          @click="handleClose"
-          class="absolute right-4 top-4 z-10 rounded-xs opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-gray-100 data-[state=open]:text-gray-500"
-        >
-          <font-awesome-icon :icon="icons.faXmark" class="h-4 w-4" />
-          <span class="sr-only">Close</span>
-        </button>
+        <div class="absolute right-3 top-3 z-10">
+          <ButtonComponent
+            variant="ghost"
+            size="icon-sm"
+            :aria-label="$t('dashboard.close')"
+            @click="handleClose"
+          >
+            <font-awesome-icon :icon="icons.faXmark" />
+          </ButtonComponent>
+        </div>
 
         <div
           v-if="title"
@@ -42,10 +45,11 @@
 
 <script>
 import Fade from "../../transitions/Fade.vue";
+import ButtonComponent from "./ButtonComponent.vue";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 
 export default {
-  components: { Fade },
+  components: { Fade, ButtonComponent },
   emits: ["close"],
   props: {
     title: {

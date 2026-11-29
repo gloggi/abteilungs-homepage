@@ -38,13 +38,9 @@
       />
       <span>
         {{ $t("dashboard.slugChangedWarning") }}
-        <button
-          type="button"
-          class="font-medium text-gray-900 underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 rounded-md"
-          @click="reset"
-        >
+        <ButtonComponent variant="link" @click="reset">
           {{ $t("dashboard.reset") }}
-        </button>
+        </ButtonComponent>
       </span>
     </div>
   </div>
@@ -52,11 +48,13 @@
 
 <script>
 import FormLabel from "./FormLabel.vue";
+import ButtonComponent from "./ButtonComponent.vue";
 import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 
 export default {
   components: {
     FormLabel,
+    ButtonComponent,
   },
   emits: ["update:modelValue"],
   props: {

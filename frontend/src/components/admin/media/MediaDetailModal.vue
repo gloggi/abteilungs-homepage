@@ -104,17 +104,15 @@
 
     <template #footer>
       <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-        <ButtonComponent
-          variant="destructive"
-          size="icon"
+        <ActionButton
           @click="$emit('delete')"
-          :title="$t('dashboard.deleteFile')"
+          :toolTipText="$t('dashboard.deleteFile')"
         >
-          <font-awesome-icon :icon="icons.trash" class="h-4 w-4" />
-        </ButtonComponent>
-        <ButtonComponent @click="saveChanges" :title="$t('dashboard.save')">
-          <font-awesome-icon :icon="icons.save" class="mr-2 h-4 w-4" />
-          <span>{{ $t("dashboard.save") }}</span>
+          <font-awesome-icon :icon="icons.trash" />
+        </ActionButton>
+        <ButtonComponent @click="saveChanges">
+          <font-awesome-icon :icon="icons.save" />
+          {{ $t("dashboard.save") }}
         </ButtonComponent>
       </div>
     </template>
@@ -128,8 +126,9 @@ import TextInput from "../TextInput.vue";
 import CopyField from "../CopyField.vue";
 import DragAndDropField from "../DragAndDropField.vue";
 import ButtonComponent from "../ButtonComponent.vue";
+import ActionButton from "../ActionButton.vue";
 import { format as formatDate } from "date-fns";
-import { faTrash, faSave } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 export default {
@@ -141,6 +140,7 @@ export default {
     CopyField,
     DragAndDropField,
     ButtonComponent,
+    ActionButton,
     FontAwesomeIcon,
   },
   emits: ["close", "update", "delete", "replace"],
@@ -156,7 +156,7 @@ export default {
       localFile: { ...this.file },
       icons: {
         trash: faTrash,
-        save: faSave,
+        save: faCheck,
       },
     };
   },

@@ -11,13 +11,14 @@
       :modelName="$t('dashboard.blogPost')"
     >
       <template v-slot:buttons-before>
-        <ActionButton @click="dublicateItem">
-          <font-awesome-icon :icon="icons.faCopy" class="h-6 w-6" />
+        <ActionButton @click="visitPost" :toolTipText="$t('dashboard.preview')">
+          <font-awesome-icon :icon="icons.faEye" />
         </ActionButton>
-      </template>
-      <template v-slot:buttons-after>
-        <ActionButton @click="visitPost">
-          <font-awesome-icon :icon="icons.faEye" class="h-6 w-6" />
+        <ActionButton
+          @click="dublicateItem"
+          :toolTipText="$t('dashboard.duplicate')"
+        >
+          <font-awesome-icon :icon="icons.faCopy" />
         </ActionButton>
       </template>
     </ItemHeaderTemplate>

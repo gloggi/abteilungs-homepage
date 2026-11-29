@@ -7,12 +7,10 @@
       :noUpdate="true"
     >
       <template #buttons-after>
-        <ActionButton
-          @click="saveAll"
-          :toolTipText="$t('dashboard.saveChanges')"
-        >
-          <font-awesome-icon :icon="icons.faArrowsRotate" class="h-6 w-6" />
-        </ActionButton>
+        <ButtonComponent :loading="isSaving" @click="saveAll">
+          <font-awesome-icon :icon="icons.faCheck" />
+          {{ $t("dashboard.save") }}
+        </ButtonComponent>
       </template>
     </ItemHeaderTemplate>
 
@@ -42,8 +40,8 @@
 import NavAvailableItems from "./NavAvailableItems.vue";
 import NavEditor from "./NavEditor.vue";
 import ItemHeaderTemplate from "./ItemHeaderTemplate.vue";
-import ActionButton from "./ActionButton.vue";
-import { faArrowsRotate } from "@fortawesome/free-solid-svg-icons";
+import ButtonComponent from "./ButtonComponent.vue";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 
 export default {
   name: "MenuPicker",
@@ -51,7 +49,7 @@ export default {
     NavAvailableItems,
     NavEditor,
     ItemHeaderTemplate,
-    ActionButton,
+    ButtonComponent,
   },
   data() {
     return {
@@ -60,7 +58,7 @@ export default {
       footerLinks: [],
       isSaving: false,
       icons: {
-        faArrowsRotate,
+        faCheck,
       },
     };
   },

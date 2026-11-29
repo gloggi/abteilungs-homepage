@@ -1,33 +1,40 @@
 <template>
-  <div class="relative inline-block">
+  <div
+    class="relative inline-flex"
+    @mouseenter="showTooltip"
+    @mouseleave="hideTooltip"
+    @focusin="showTooltip"
+    @focusout="hideTooltip"
+  >
     <Transition
-      enter-active-class="transition ease-out duration-300"
-      leave-active-class="transition ease-in duration-100"
-      enter-from-class="transform opacity-0 scale-95"
-      enter-to-class="transform opacity-100 scale-100"
-      leave-from-class="transform opacity-100 scale-100"
-      leave-to-class="transform opacity-0 scale-95"
+      enter-active-class="transition ease-out duration-150"
+      leave-active-class="transition ease-in duration-75"
+      enter-from-class="opacity-0 scale-95"
+      enter-to-class="opacity-100 scale-100"
+      leave-from-class="opacity-100 scale-100"
+      leave-to-class="opacity-0 scale-95"
     >
       <div
         v-if="showTT && toolTipText"
-        class="absolute z-50 bottom-full left-1/2 mb-2 -translate-x-1/2 flex flex-col items-center"
+        role="tooltip"
+        class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 flex -translate-x-1/2 flex-col items-center"
       >
         <div
-          class="bg-gray-900 text-white text-xs rounded-md px-3 py-1.5 shadow-md whitespace-nowrap animate-in fade-in zoom-in-95 duration-200"
+          class="whitespace-nowrap rounded-md bg-gray-900 px-3 py-1.5 text-xs text-white shadow-lg"
         >
           {{ toolTipText }}
         </div>
         <div
-          class="h-0 w-0 border-x-4 border-x-transparent border-t-4 border-t-gray-900"
+          class="h-0 w-0 border-x-4 border-t-4 border-x-transparent border-t-gray-900"
         ></div>
       </div>
     </Transition>
     <ButtonComponent
-      :variant="buttonVariant"
-      :size="buttonSize"
-      @mouseover="showTooltip"
-      @mouseleave="hideTooltip"
-      @click="$emit('click')"
+      v-bind="$attrs"
+      :variant="variant"
+      :size="size"
+      :to="to"
+      :aria-label="toolTipText || undefined"
     >
       <slot></slot>
     </ButtonComponent>
@@ -37,27 +44,33 @@
 <script>
 import ButtonComponent from "./ButtonComponent.vue";
 
+/*
+ * Icon-only button with a tooltip. The tooltip text doubles as aria-label,
+ * so `toolTipText` is required for every icon-only action.
+ * All other props/attrs (disabled, loading, pressed, @click, …) are passed
+ * through to ButtonComponent.
+ */
 export default {
   components: {
     ButtonComponent,
   },
-  emits: ["click"],
+  inheritAttrs: false,
   props: {
-    reverse: {
-      type: Boolean,
-      default: false,
-    },
     variant: {
       type: String,
+      default: "outline",
+    },
+    size: {
+      type: String,
+      default: "icon",
+    },
+    to: {
+      type: [String, Object],
       default: null,
     },
     toolTipText: {
       type: String,
       default: "",
-    },
-    size: {
-      type: String,
-      default: "normal",
     },
   },
   data() {
@@ -66,26 +79,6 @@ export default {
       timeout: undefined,
     };
   },
-  computed: {
-    buttonVariant() {
-      if (this.variant) return this.variant;
-      return this.reverse ? "default" : "outline-solid";
-    },
-    buttonSize() {
-      const validSizes = ["default", "sm", "lg", "icon"];
-      if (validSizes.includes(this.size)) return this.size;
-
-      switch (this.size) {
-        case "small":
-          return "sm";
-        case "large":
-          return "lg";
-        case "normal":
-        default:
-          return "icon";
-      }
-    },
-  },
   methods: {
     showTooltip() {
       if (this.timeout) {
@@ -93,7 +86,7 @@ export default {
       }
       this.timeout = setTimeout(() => {
         this.showTT = true;
-      }, 500);
+      }, 400);
     },
     hideTooltip() {
       clearTimeout(this.timeout);

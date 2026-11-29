@@ -10,13 +10,11 @@
       noDelete="true"
       noUpdate="true"
     >
-      <template v-slot:buttons-before>
-        <ActionButton
-          @click="sendMail"
-          :toolTipText="$t('dashboard.sendEmail')"
-        >
-          <font-awesome-icon :icon="icons.faPaperPlane" class="h-6 w-6" />
-        </ActionButton>
+      <template v-slot:buttons-after>
+        <ButtonComponent :loading="isSending" @click="sendMail">
+          <font-awesome-icon :icon="icons.faPaperPlane" />
+          {{ $t("dashboard.send") }}
+        </ButtonComponent>
       </template>
     </ItemHeaderTemplate>
 
@@ -51,7 +49,7 @@
 <script>
 import Card from "../../components/admin/Card.vue";
 import ItemHeaderTemplate from "../../components/admin/ItemHeaderTemplate.vue";
-import ActionButton from "../../components/admin/ActionButton.vue";
+import ButtonComponent from "../../components/admin/ButtonComponent.vue";
 import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import TextareaInput from "../../components/admin/Textarea.vue";
 import TextInput from "../../components/admin/TextInput.vue";
@@ -60,13 +58,14 @@ export default {
   components: {
     Card,
     ItemHeaderTemplate,
-    ActionButton,
+    ButtonComponent,
     TextareaInput,
     TextInput,
     Editor,
   },
   data() {
     return {
+      isSending: false,
       content: {
         subject: undefined,
         from: undefined,
@@ -94,6 +93,8 @@ export default {
       }
     },
     async sendMail() {
+      if (this.isSending) return;
+      this.isSending = true;
       try {
         await this.callApi("post", `/events/${this.$route.params.id}/mail`, {
           ...this.content,
@@ -102,6 +103,8 @@ export default {
         this.$router.push({ name: "Events" });
       } catch (e) {
         this.notifyUser(e.response.data.message, "error");
+      } finally {
+        this.isSending = false;
       }
     },
     handleErrors(errors) {

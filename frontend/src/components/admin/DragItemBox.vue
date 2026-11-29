@@ -21,12 +21,11 @@
       <div class="flex flex-row items-center gap-2">
         <ActionButton
           @click="showDeleteModal = true"
-          variant="ghost"
-          size="icon"
+          variant="destructive-ghost"
+          size="icon-sm"
           :toolTipText="$t('dashboard.delete')"
-          class="text-gray-400 hover:text-red-500 hover:bg-red-50"
         >
-          <font-awesome-icon :icon="icons.faTrash" class="h-4 w-4" />
+          <font-awesome-icon :icon="icons.faTrash" />
         </ActionButton>
       </div>
     </div>

@@ -14,13 +14,13 @@
           @click="goToMail"
           :toolTipText="$t('dashboard.createEmail')"
         >
-          <font-awesome-icon :icon="icons.faEnvelope" class="h-6 w-6" />
+          <font-awesome-icon :icon="icons.faEnvelope" />
         </ActionButton>
         <ActionButton
           @click="dublicateItem"
           :toolTipText="$t('dashboard.duplicateEvent')"
         >
-          <font-awesome-icon :icon="icons.faCopy" class="h-6 w-6" />
+          <font-awesome-icon :icon="icons.faCopy" />
         </ActionButton>
       </template>
     </ItemHeaderTemplate>

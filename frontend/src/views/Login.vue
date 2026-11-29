@@ -25,7 +25,7 @@
           ></TextInput>
           <ButtonComponent type="submit">Login</ButtonComponent>
         </form>
-        <MiDataButton @click="loginWithMiData" type="submit" />
+        <MiDataButton @click="loginWithMiData" />
       </div>
     </div>
     <Toast />

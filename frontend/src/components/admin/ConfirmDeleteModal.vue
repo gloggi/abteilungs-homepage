@@ -4,8 +4,8 @@
       {{ message || $t("dashboard.confirmDeleteItem") }}
     </p>
     <template #footer>
-      <div class="flex justify-end space-x-3 mt-6">
-        <ButtonComponent variant="outline-solid" @click="$emit('close')">
+      <div class="flex justify-end gap-2">
+        <ButtonComponent variant="outline" @click="$emit('close')">
           {{ $t("dashboard.cancel") }}
         </ButtonComponent>
         <ButtonComponent variant="destructive" @click="$emit('confirm')">

@@ -16,12 +16,11 @@
           class="absolute right-2 top-2 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
         >
           <ActionButton
-            variant="outline-solid"
+            size="icon-sm"
             :toolTipText="$t('dashboard.removeImage')"
             @click="removeSelectedImage(image)"
           >
-            <font-awesome-icon :icon="icons.faXmark" class="h-4 w-4" />
-            <span class="sr-only">{{ $t("dashboard.removeImage") }}</span>
+            <font-awesome-icon :icon="icons.faXmark" />
           </ActionButton>
         </div>
       </li>
@@ -29,10 +28,10 @@
         <button
           type="button"
           @click="showModal = true"
-          class="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 bg-white text-sm font-medium text-gray-500 ring-offset-white transition-colors hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2"
+          class="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 bg-white text-sm font-medium text-gray-500 ring-offset-white transition-colors hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 [&_svg]:size-4!"
           :class="aspectClass"
         >
-          <font-awesome-icon :icon="icons.faPlus" class="h-4 w-4" />
+          <font-awesome-icon :icon="icons.faPlus" />
           {{ $t("dashboard.addImage") }}
         </button>
       </li>

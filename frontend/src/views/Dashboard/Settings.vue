@@ -2,14 +2,14 @@
   <div>
     <PageHeader :title="$t('dashboard.settings')">
       <template #actions>
-        <div v-if="modifiableSettings">
-          <ActionButton
-            @click="updateSettings"
-            :toolTipText="$t('dashboard.saveChanges')"
-          >
-            <font-awesome-icon :icon="icons.faArrowsRotate" class="h-4 w-4" />
-          </ActionButton>
-        </div>
+        <ButtonComponent
+          v-if="modifiableSettings"
+          :loading="isSaving"
+          @click="updateSettings"
+        >
+          <font-awesome-icon :icon="icons.faCheck" />
+          {{ $t("dashboard.save") }}
+        </ButtonComponent>
       </template>
     </PageHeader>
 
@@ -265,8 +265,8 @@ import LogoDisplay from "../../components/admin/LogoDisplay.vue";
 import FormLabel from "../../components/admin/FormLabel.vue";
 import ColorPicker from "../../components/admin/ColorPicker.vue";
 import Editor from "../../components/admin/Editor/Editor.vue";
-import { faArrowsRotate } from "@fortawesome/free-solid-svg-icons";
-import ActionButton from "../../components/admin/ActionButton.vue";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import ButtonComponent from "../../components/admin/ButtonComponent.vue";
 import SmallTitle from "../../components/admin/SmallTitle.vue";
 import CheckBox from "../../components/admin/CheckBox.vue";
 import SelectComponent from "../../components/admin/SelectComponent.vue";
@@ -281,7 +281,7 @@ export default {
     FormLabel,
     ColorPicker,
     Editor,
-    ActionButton,
+    ButtonComponent,
     SmallTitle,
     CheckBox,
     SelectComponent,
@@ -291,10 +291,11 @@ export default {
   },
   data() {
     return {
+      isSaving: false,
       modifiableSettings: undefined,
       pages: [],
       icons: {
-        faArrowsRotate,
+        faCheck,
       },
       errors: {},
       navbarPositionOptions: [
@@ -331,6 +332,8 @@ export default {
       }
     },
     async updateSettings() {
+      if (this.isSaving) return;
+      this.isSaving = true;
       try {
         await this.callApi("put", "settings", this.modifiableSettings);
         this.notifyUser("Settings Updated");
@@ -338,6 +341,8 @@ export default {
         if (e.response.status === 422) {
           this.errors = e.response.data.errors;
         }
+      } finally {
+        this.isSaving = false;
       }
     },
     async getPages() {

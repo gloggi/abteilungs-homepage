@@ -14,10 +14,14 @@
       <div class="absolute right-0 top-0 h-full flex items-center pr-1">
         <ButtonComponent
           variant="ghost"
-          size="icon"
-          class="h-8 w-8 text-gray-500 hover:text-gray-900"
+          size="icon-sm"
           @click="copyToClipboard"
-          :title="copied ? 'Copied!' : 'Copy to clipboard'"
+          :aria-label="
+            copied ? $t('dashboard.copied') : $t('dashboard.copyToClipboard')
+          "
+          :title="
+            copied ? $t('dashboard.copied') : $t('dashboard.copyToClipboard')
+          "
         >
           <font-awesome-icon :icon="copied ? icons.check : icons.copy" />
         </ButtonComponent>

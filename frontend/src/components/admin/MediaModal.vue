@@ -21,16 +21,14 @@
           {{ selected.length }} {{ $t("dashboard.selected") }}
         </p>
         <div class="flex items-center gap-2">
-          <ButtonComponent @click="close" variant="ghost" size="default">
+          <ButtonComponent @click="close" variant="outline">
             {{ $t("dashboard.cancel") }}
           </ButtonComponent>
           <ButtonComponent
             @click="selectAndClose"
-            variant="default"
-            size="default"
             :disabled="selected.length === 0"
           >
-            <font-awesome-icon :icon="icons.faCheck" class="h-3.5 w-3.5 mr-2" />
+            <font-awesome-icon :icon="icons.faCheck" />
             {{ $t("dashboard.confirm") }}
           </ButtonComponent>
         </div>

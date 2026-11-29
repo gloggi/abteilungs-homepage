@@ -38,21 +38,25 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button
+        <div class="flex items-center gap-1">
+          <ActionButton
             v-if="canEdit"
+            variant="ghost"
+            size="icon-sm"
+            :pressed="showEdit"
+            :toolTipText="$t('dashboard.edit')"
             @click.stop="toggleEdit"
-            class="p-1.5 text-gray-400 hover:text-gray-900 rounded-md hover:bg-gray-100 transition-colors"
-            :class="{ 'text-gray-900 bg-gray-100': showEdit }"
           >
             <font-awesome-icon :icon="icons.faPen" />
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
+            variant="destructive-ghost"
+            size="icon-sm"
+            :toolTipText="$t('dashboard.delete')"
             @click.stop="$emit('delete', localItem)"
-            class="p-1.5 text-gray-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors"
           >
             <font-awesome-icon :icon="icons.faTrash" />
-          </button>
+          </ActionButton>
         </div>
       </div>
       <div
@@ -102,10 +106,11 @@ import {
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import TextInput from "./TextInput.vue";
+import ActionButton from "./ActionButton.vue";
 
 export default {
   name: "NavEditorItem",
-  components: { TextInput },
+  components: { TextInput, ActionButton },
   props: {
     item: {
       type: Object,

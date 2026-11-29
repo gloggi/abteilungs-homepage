@@ -7,12 +7,15 @@
       :backgroundColor="backgroundColor"
       :cover="cover"
     />
-    <button
-      @click="showModal = true"
-      class="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white shadow-md transition-all hover:scale-110 hover:border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
-    >
-      <font-awesome-icon :icon="icons.faPencil" class="h-4 w-4 text-gray-600" />
-    </button>
+    <div class="absolute bottom-2 right-2">
+      <ActionButton
+        size="icon-sm"
+        :toolTipText="$t('dashboard.changeLogo')"
+        @click="showModal = true"
+      >
+        <font-awesome-icon :icon="icons.faPencil" />
+      </ActionButton>
+    </div>
   </div>
   <MediaModal
     v-if="showModal"
@@ -27,8 +30,9 @@
 import MediaModal from "../../components/admin/MediaModal.vue";
 import { faPencil } from "@fortawesome/free-solid-svg-icons";
 import ColoredLogoCircle from "./ColoredLogoCircle.vue";
+import ActionButton from "./ActionButton.vue";
 export default {
-  components: { MediaModal, ColoredLogoCircle },
+  components: { MediaModal, ColoredLogoCircle, ActionButton },
   emits: ["selectImage"],
   props: {
     logo: {

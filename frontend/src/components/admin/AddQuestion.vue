@@ -1,23 +1,24 @@
 <template>
   <button
+    type="button"
     @click="select"
     @dragenter.prevent="increaseHeight = true"
     @dragleave.prevent="increaseHeight = false"
     @dragover.prevent
     @drop="handleDrop"
-    class="rounded-lg my-1 w-full text-xs transition-all duration-200 flex items-center justify-center border border-dashed"
-    :class="`${
+    class="my-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-4 text-sm font-medium ring-offset-white transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 [&_svg]:size-4!"
+    :class="[
       dragging
-        ? 'bg-gray-100 border-gray-400 text-gray-900 shadow-inner'
-        : 'bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-900 border-gray-300 hover:border-gray-400'
-    } 
-    ${increaseHeight ? 'h-32' : 'h-8 py-2'}`"
+        ? 'border-gray-400 bg-gray-100 text-gray-900'
+        : 'border-gray-300 bg-white text-gray-500 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900',
+      increaseHeight ? 'h-32' : 'min-h-10 py-2',
+    ]"
   >
-    <span v-if="dragging">{{ $t("dashboard.dropPageItemHere") }}</span>
-    <span v-else>
+    <template v-if="dragging">{{ $t("dashboard.dropPageItemHere") }}</template>
+    <template v-else>
       <font-awesome-icon :icon="icons.faPlus" />
       {{ $t("dashboard.clickToAddQuestionItem") }}
-    </span>
+    </template>
   </button>
 </template>
 <script>

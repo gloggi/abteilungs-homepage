@@ -7,22 +7,19 @@
           @click="showDeleteModal = true"
           :toolTipText="$t('dashboard.deleteSelectedItems')"
         >
-          <font-awesome-icon :icon="icons.faTrash" class="h-6 w-6" />
+          <font-awesome-icon :icon="icons.faTrash" />
         </ActionButton>
         <ActionButton
           v-if="midataSync"
           @click="syncEntity"
           :toolTipText="$t('dashboard.midataSync')"
         >
-          <MiDataSync class="h-6 w-6" />
+          <MiDataSync />
         </ActionButton>
-        <ActionButton
-          v-if="create"
-          @click="createEntity"
-          :toolTipText="$t('dashboard.createEntity')"
-        >
-          <font-awesome-icon :icon="icons.faPlus" class="h-6 w-6" />
-        </ActionButton>
+        <ButtonComponent v-if="create" @click="createEntity">
+          <font-awesome-icon :icon="icons.faPlus" />
+          {{ $t("dashboard.new") }}
+        </ButtonComponent>
       </template>
     </PageHeader>
     <SearchField v-if="showSearch" v-model="searchString" />
@@ -50,6 +47,7 @@ import PageHeader from "./PageHeader.vue";
 import { faTrash, faPlus } from "@fortawesome/free-solid-svg-icons";
 import MiDataSync from "@/icons/MiDataSync.vue";
 import ActionButton from "./ActionButton.vue";
+import ButtonComponent from "./ButtonComponent.vue";
 import SearchField from "./SearchField.vue";
 import ConfirmDeleteModal from "./ConfirmDeleteModal.vue";
 export default {
@@ -79,6 +77,7 @@ export default {
     EntityTable,
     MiDataSync,
     ActionButton,
+    ButtonComponent,
     SearchField,
     PageHeader,
     ConfirmDeleteModal,

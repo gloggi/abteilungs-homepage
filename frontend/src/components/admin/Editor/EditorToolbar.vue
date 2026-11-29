@@ -99,14 +99,10 @@
         v-if="showTableDropdown"
         class="absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-2 min-w-[220px]"
       >
-        <button
-          v-if="!editor.isActive('table')"
-          @click="insertTable"
-          class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
-        >
-          <font-awesome-icon :icon="icons.faTableCellsLarge" class="w-4 h-4" />
+        <DropdownMenuItem v-if="!editor.isActive('table')" @click="insertTable">
+          <font-awesome-icon :icon="icons.faTableCellsLarge" />
           <span>{{ $t("dashboard.editor.insertTable") }}</span>
-        </button>
+        </DropdownMenuItem>
 
         <div v-if="!editor.isActive('table')" class="px-3 py-2">
           <div class="text-xs text-gray-500 mb-2">
@@ -122,7 +118,7 @@
                 :class="[
                   'w-5 h-5 border rounded-xs transition-colors',
                   row <= gridHover.rows && col <= gridHover.cols
-                    ? 'bg-primary border-primary'
+                    ? 'bg-gray-900 border-gray-900'
                     : 'bg-gray-100 border-gray-300 hover:bg-gray-200',
                 ]"
               ></button>
@@ -137,158 +133,136 @@
           <div class="text-xs font-medium text-gray-500 px-3 py-1">
             {{ $t("dashboard.editor.rows") }}
           </div>
-          <button
+          <DropdownMenuItem
             @click="
               editor.chain().focus().addRowBefore().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon :icon="icons.faArrowUp" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faArrowUp" />
             <span>{{ $t("dashboard.editor.addRowBefore") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().addRowAfter().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon :icon="icons.faArrowDown" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faArrowDown" />
             <span>{{ $t("dashboard.editor.addRowAfter") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().deleteRow().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
+            destructive
           >
-            <font-awesome-icon :icon="icons.faTrash" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faTrash" />
             <span>{{ $t("dashboard.editor.deleteRow") }}</span>
-          </button>
+          </DropdownMenuItem>
 
           <div class="h-px bg-gray-200 my-2"></div>
           <div class="text-xs font-medium text-gray-500 px-3 py-1">
             {{ $t("dashboard.editor.columns") }}
           </div>
-          <button
+          <DropdownMenuItem
             @click="
               editor.chain().focus().addColumnBefore().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon :icon="icons.faArrowLeft" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faArrowLeft" />
             <span>{{ $t("dashboard.editor.addColumnBefore") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().addColumnAfter().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon :icon="icons.faArrowRight" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faArrowRight" />
             <span>{{ $t("dashboard.editor.addColumnAfter") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().deleteColumn().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
+            destructive
           >
-            <font-awesome-icon :icon="icons.faTrash" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faTrash" />
             <span>{{ $t("dashboard.editor.deleteColumn") }}</span>
-          </button>
+          </DropdownMenuItem>
 
           <div class="h-px bg-gray-200 my-2"></div>
           <div class="text-xs font-medium text-gray-500 px-3 py-1">
             {{ $t("dashboard.editor.cells") }}
           </div>
-          <button
+          <DropdownMenuItem
             @click="
               editor.chain().focus().mergeCells().run();
               closeTableDropdown();
             "
             :disabled="!editor.can().mergeCells()"
-            :class="[
-              'w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors',
-              editor.can().mergeCells()
-                ? 'text-gray-700 hover:bg-gray-100'
-                : 'text-gray-400 cursor-not-allowed',
-            ]"
           >
-            <font-awesome-icon :icon="icons.faLayerGroup" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faLayerGroup" />
             <span>{{ $t("dashboard.editor.mergeCells") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().splitCell().run();
               closeTableDropdown();
             "
             :disabled="!editor.can().splitCell()"
-            :class="[
-              'w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors',
-              editor.can().splitCell()
-                ? 'text-gray-700 hover:bg-gray-100'
-                : 'text-gray-400 cursor-not-allowed',
-            ]"
           >
-            <font-awesome-icon :icon="icons.faClone" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faClone" />
             <span>{{ $t("dashboard.editor.splitCell") }}</span>
-          </button>
+          </DropdownMenuItem>
 
           <div class="h-px bg-gray-200 my-2"></div>
           <div class="text-xs font-medium text-gray-500 px-3 py-1">
             {{ $t("dashboard.editor.headers") }}
           </div>
-          <button
+          <DropdownMenuItem
             @click="
               editor.chain().focus().toggleHeaderRow().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon :icon="icons.faGripLines" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faGripLines" />
             <span>{{ $t("dashboard.editor.toggleHeaderRow") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().toggleHeaderColumn().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon
-              :icon="icons.faGripLinesVertical"
-              class="w-4 h-4"
-            />
+            <font-awesome-icon :icon="icons.faGripLinesVertical" />
             <span>{{ $t("dashboard.editor.toggleHeaderColumn") }}</span>
-          </button>
-          <button
+          </DropdownMenuItem>
+          <DropdownMenuItem
             @click="
               editor.chain().focus().toggleHeaderCell().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
           >
-            <font-awesome-icon :icon="icons.faTh" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faTh" />
             <span>{{ $t("dashboard.editor.toggleHeaderCell") }}</span>
-          </button>
+          </DropdownMenuItem>
 
           <div class="h-px bg-gray-200 my-2"></div>
-          <button
+          <DropdownMenuItem
             @click="
               editor.chain().focus().deleteTable().run();
               closeTableDropdown();
             "
-            class="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
+            destructive
           >
-            <font-awesome-icon :icon="icons.faTrash" class="w-4 h-4" />
+            <font-awesome-icon :icon="icons.faTrash" />
             <span>{{ $t("dashboard.editor.deleteTable") }}</span>
-          </button>
+          </DropdownMenuItem>
         </template>
       </div>
     </div>
@@ -343,6 +317,7 @@
 
 <script>
 import EditorButton from "./EditorButton.vue";
+import DropdownMenuItem from "../DropdownMenuItem.vue";
 import EditorColorPicker from "./EditorColorPicker.vue";
 import {
   faArrowRotateLeft,
@@ -388,6 +363,7 @@ export default {
   },
   components: {
     EditorButton,
+    DropdownMenuItem,
     EditorColorPicker,
   },
   emits: ["add-image", "ask-for-link", "swap-editor-content"],

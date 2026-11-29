@@ -36,42 +36,45 @@
     :should-show="shouldShowBubbleMenu"
   >
     <div
-      class="bg-white border border-gray-200 rounded-lg shadow-lg flex p-2 gap-2 items-center"
+      class="flex items-center gap-1 rounded-md border border-gray-200 bg-white p-1 shadow-lg"
     >
       <input
         type="url"
         v-model="linkUrl"
-        class="border border-gray-300 rounded-sm px-2 py-1 text-sm text-gray-700 outline-hidden w-48 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+        class="h-8 w-48 rounded-md border border-gray-200 px-2 text-sm text-gray-900 focus:border-gray-200 focus:outline-hidden focus:ring-2 focus:ring-gray-950"
         placeholder="https://..."
         @keydown.enter.prevent="updateLink"
         @blur="updateLink"
       />
-      <button
+      <ButtonComponent
+        variant="ghost"
+        size="icon-sm"
+        :title="$t('dashboard.applyLink')"
+        :aria-label="$t('dashboard.applyLink')"
         @click="updateLink"
-        class="text-gray-500 hover:text-green-600 transition-colors p-1 rounded-sm hover:bg-gray-100"
-        type="button"
-        title="Apply Link"
       >
-        <font-awesome-icon :icon="icons.faLink" class="w-4 h-4" />
-      </button>
+        <font-awesome-icon :icon="icons.faCheck" />
+      </ButtonComponent>
       <a
         v-if="linkUrl"
         :href="linkUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-gray-500 hover:text-blue-600 transition-colors p-1 rounded-sm hover:bg-gray-100 flex items-center justify-center"
+        class="inline-flex size-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 [&_svg]:size-4!"
         :title="$t('dashboard.openLink')"
+        :aria-label="$t('dashboard.openLink')"
       >
-        <font-awesome-icon :icon="icons.faExternalLinkAlt" class="w-4 h-4" />
+        <font-awesome-icon :icon="icons.faExternalLinkAlt" />
       </a>
-      <button
+      <ButtonComponent
+        variant="destructive-ghost"
+        size="icon-sm"
+        :title="$t('dashboard.removeLink')"
+        :aria-label="$t('dashboard.removeLink')"
         @click="removeLink"
-        class="text-gray-500 hover:text-red-600 transition-colors p-1 rounded-sm hover:bg-gray-100"
-        type="button"
-        title="Unlink"
       >
-        <font-awesome-icon :icon="icons.faUnlink" class="w-4 h-4" />
-      </button>
+        <font-awesome-icon :icon="icons.faUnlink" />
+      </ButtonComponent>
     </div>
   </bubble-menu>
 </template>
@@ -97,17 +100,19 @@ import EditorToolbar from "./EditorToolbar.vue";
 import CodeEditor from "./CodeEditor.vue";
 import ImageExtension from "./extensions/ImageExtension";
 import {
-  faLink,
+  faCheck,
   faUnlink,
   faExternalLinkAlt,
 } from "@fortawesome/free-solid-svg-icons";
 import MediaModal from "../MediaModal.vue";
 
 import FormLabel from "../FormLabel.vue";
+import ButtonComponent from "../ButtonComponent.vue";
 
 export default {
   props: ["modelValue", "placeholder", "id", "label"],
   components: {
+    ButtonComponent,
     EditorContent,
     BubbleMenu,
     EditorToolbar,
@@ -124,7 +129,7 @@ export default {
 
       linkUrl: "",
       icons: {
-        faLink,
+        faCheck,
         faUnlink,
         faExternalLinkAlt,
       },

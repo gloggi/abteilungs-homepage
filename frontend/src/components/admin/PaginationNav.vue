@@ -1,50 +1,49 @@
 <template>
-  <div v-if="totalPages > 1" class="flex items-center justify-center space-x-2">
+  <nav
+    v-if="totalPages > 1"
+    class="flex items-center justify-center gap-1"
+    aria-label="Pagination"
+  >
     <ButtonComponent
-      variant="outline"
+      variant="ghost"
       size="icon"
       :disabled="pageNumber <= 1"
+      :aria-label="$t('dashboard.previous')"
       @click="$emit('goToPage', pageNumber - 1)"
-      class="h-9! w-9!"
     >
-      <font-awesome-icon :icon="icons.faChevronLeft" class="h-4 w-4" />
-      <span class="sr-only">Previous Page</span>
+      <font-awesome-icon :icon="icons.faChevronLeft" />
     </ButtonComponent>
 
     <template v-for="(page, index) in displayedPages" :key="index">
-      <ButtonComponent
+      <span
         v-if="page === '...'"
-        variant="ghost"
-        size="icon"
-        disabled
-        class="h-9! w-9!"
+        class="flex size-10 items-center justify-center text-gray-500"
+        :aria-label="$t('dashboard.morePages')"
       >
-        <font-awesome-icon :icon="icons.faEllipsis" class="h-4 w-4" />
-        <span class="sr-only">More pages</span>
-      </ButtonComponent>
+        <font-awesome-icon :icon="icons.faEllipsis" />
+      </span>
 
       <ButtonComponent
         v-else
-        :variant="pageNumber === page ? 'default' : 'outline-solid'"
+        :variant="pageNumber === page ? 'outline' : 'ghost'"
         size="icon"
+        :aria-current="pageNumber === page ? 'page' : undefined"
         @click="$emit('goToPage', page)"
-        class="h-9! w-9!"
       >
         {{ page }}
       </ButtonComponent>
     </template>
 
     <ButtonComponent
-      variant="outline"
+      variant="ghost"
       size="icon"
       :disabled="pageNumber >= totalPages"
+      :aria-label="$t('dashboard.next')"
       @click="$emit('goToPage', pageNumber + 1)"
-      class="h-9! w-9!"
     >
-      <font-awesome-icon :icon="icons.faChevronRight" class="h-4 w-4" />
-      <span class="sr-only">Next Page</span>
+      <font-awesome-icon :icon="icons.faChevronRight" />
     </ButtonComponent>
-  </div>
+  </nav>
 </template>
 
 <script>

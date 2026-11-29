@@ -1,28 +1,37 @@
 <template>
   <div>
-    <div class="flex flex-wrap space-x-2 gap-2">
-      <div v-for="(image, i) in preSelectedImages" :key="i" class="relative">
-        <button
-          @click="removeSelectedImage(image)"
-          class="absolute bottom-1 right-1"
-        >
-          <font-awesome-icon :icon="icons.faTrash" class="w-3 p-1 text-white" />
-        </button>
+    <div class="flex flex-wrap gap-3">
+      <div
+        v-for="(image, i) in preSelectedImages"
+        :key="i"
+        class="group relative"
+      >
         <img
           :src="`${backendURL}${image.thumbnail}`"
-          class="h-48 object-cover rounded-md"
+          :alt="image.name || ''"
+          class="h-48 rounded-md border border-gray-200 object-cover"
           style="aspect-ratio: 1/1.414"
         />
+        <div
+          class="absolute right-2 top-2 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+        >
+          <ActionButton
+            size="icon-sm"
+            :toolTipText="$t('dashboard.removeFile')"
+            @click="removeSelectedImage(image)"
+          >
+            <font-awesome-icon :icon="icons.faXmark" />
+          </ActionButton>
+        </div>
       </div>
       <button
+        type="button"
         @click="showModal = true"
-        class="rounded-md border border-gray-200 flex justify-center items-center h-48"
+        class="flex h-48 cursor-pointer items-center justify-center rounded-md border border-dashed border-gray-300 bg-white text-gray-500 ring-offset-white transition-colors hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 [&_svg]:size-4!"
         style="aspect-ratio: 1/1.414"
+        :aria-label="$t('dashboard.addFile')"
       >
-        <font-awesome-icon
-          :icon="icons.faPlus"
-          class="h-6 w-6 p-5 text-gray-500"
-        />
+        <font-awesome-icon :icon="icons.faPlus" />
       </button>
     </div>
     <InfoField v-if="info" :info="info" />
@@ -42,9 +51,10 @@ import { faXmark, faTrash, faPlus } from "@fortawesome/free-solid-svg-icons";
 
 import MediaModal from "./MediaModal.vue";
 import InfoField from "./InfoField.vue";
+import ActionButton from "./ActionButton.vue";
 
 export default {
-  components: { MediaModal, InfoField },
+  components: { MediaModal, InfoField, ActionButton },
   props: ["item", "modelValue", "info"],
   emits: ["changeFiles"],
   data() {

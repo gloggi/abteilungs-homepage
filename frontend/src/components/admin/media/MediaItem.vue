@@ -21,15 +21,15 @@
       </div>
 
       <div
-        class="absolute right-2 top-2 flex space-x-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        class="absolute right-2 top-2 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
       >
-        <button
+        <ActionButton
+          size="icon-sm"
+          :toolTipText="$t('dashboard.deleteFile')"
           @click.stop="$emit('delete', file)"
-          class="flex h-8 w-8 items-center justify-center rounded-md bg-white/90 text-red-500 shadow-xs backdrop-blur-xs transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-hidden focus:ring-2 focus:ring-red-500/20"
-          :title="$t('dashboard.deleteFile')"
         >
-          <font-awesome-icon :icon="icons.trash" class="h-4 w-4" />
-        </button>
+          <font-awesome-icon :icon="icons.trash" />
+        </ActionButton>
       </div>
     </div>
 
@@ -65,10 +65,12 @@ import {
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import ActionButton from "../ActionButton.vue";
 
 export default {
   name: "MediaItem",
   components: {
+    ActionButton,
     FontAwesomeIcon,
   },
   props: {

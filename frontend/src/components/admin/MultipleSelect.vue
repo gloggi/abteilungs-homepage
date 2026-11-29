@@ -127,7 +127,7 @@
                 @click="selectAll"
                 @mousedown.prevent
               >
-                Alle auswählen
+                {{ $t("dashboard.selectAll") }}
               </button>
               <span class="multiple-select-action-divider">·</span>
               <button
@@ -136,7 +136,7 @@
                 @click="clearAll"
                 @mousedown.prevent
               >
-                Alle abwählen
+                {{ $t("dashboard.deselectAll") }}
               </button>
             </div>
 

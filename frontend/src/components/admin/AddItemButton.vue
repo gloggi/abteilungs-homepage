@@ -1,18 +1,19 @@
 <template>
   <button
+    type="button"
     @click="openModal"
     @dragenter.prevent="increaseHeight = true"
     @dragleave.prevent="increaseHeight = false"
     @dragover.prevent
     @drop="handleDrop"
-    class="rounded-lg my-1 w-full text-xs hover:text-white transition-all duration-200 flex items-center justify-center"
+    class="my-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-4 text-sm font-medium ring-offset-white transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 [&_svg]:size-4!"
     :class="buttonClasses"
   >
-    <span v-if="dragging">{{ dragText }}</span>
-    <span v-else class="flex items-center gap-1">
+    <template v-if="dragging">{{ dragText }}</template>
+    <template v-else>
       <font-awesome-icon :icon="icons.faPlus" />
       {{ addText }}
-    </span>
+    </template>
   </button>
   <Modal v-if="showModal" @close="closeModal" :size="modalSize">
     <div class="p-1">
@@ -103,25 +104,12 @@ export default {
   },
   computed: {
     buttonClasses() {
-      let classes = [];
-
-      if (this.dragging) {
-        classes.push(
-          "bg-gray-100 border-2 border-dashed border-gray-400 text-gray-900 shadow-inner",
-        );
-      } else {
-        classes.push(
-          "bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-900 border border-dashed border-gray-300 hover:border-gray-400",
-        );
-      }
-
-      if (this.increaseHeight) {
-        classes.push("h-32");
-      } else {
-        classes.push("min-h-10 py-2");
-      }
-
-      return classes.join(" ");
+      return [
+        this.dragging
+          ? "border-gray-400 bg-gray-100 text-gray-900"
+          : "border-gray-300 bg-white text-gray-500 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900",
+        this.increaseHeight ? "h-32" : "min-h-10 py-2",
+      ];
     },
   },
   methods: {

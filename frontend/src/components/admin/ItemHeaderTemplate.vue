@@ -1,11 +1,12 @@
 <template>
   <PageHeader :title="title" class="pt-6">
     <template #back-button>
-      <router-link :to="{ name: backLinkTo }">
-        <ActionButton>
-          <font-awesome-icon :icon="icons.faChevronLeft" class="h-6 w-6" />
-        </ActionButton>
-      </router-link>
+      <ActionButton
+        :to="{ name: backLinkTo }"
+        :toolTipText="$t('dashboard.back')"
+      >
+        <font-awesome-icon :icon="icons.faChevronLeft" />
+      </ActionButton>
     </template>
     <template #actions>
       <slot name="buttons-before"></slot>
@@ -14,16 +15,13 @@
         @click="confirmDelete"
         :toolTipText="$t('dashboard.deleteItem')"
       >
-        <font-awesome-icon :icon="icons.faTrash" class="h-6 w-6" />
-      </ActionButton>
-      <ActionButton
-        v-if="!noUpdate"
-        @click="updateItem"
-        :toolTipText="$t('dashboard.saveChanges')"
-      >
-        <font-awesome-icon :icon="icons.faArrowsRotate" class="h-6 w-6" />
+        <font-awesome-icon :icon="icons.faTrash" />
       </ActionButton>
       <slot name="buttons-after"></slot>
+      <ButtonComponent v-if="!noUpdate" :loading="isSaving" @click="updateItem">
+        <font-awesome-icon :icon="isNew ? icons.faPlus : icons.faCheck" />
+        {{ isNew ? $t("dashboard.create") : $t("dashboard.save") }}
+      </ButtonComponent>
     </template>
   </PageHeader>
 
@@ -36,18 +34,19 @@
 <script>
 import PageHeader from "../../components/admin/PageHeader.vue";
 import {
-  faArrowsRotate,
+  faCheck,
   faChevronLeft,
   faTrash,
   faPlus,
-  faCopy,
 } from "@fortawesome/free-solid-svg-icons";
 import ActionButton from "./ActionButton.vue";
+import ButtonComponent from "./ButtonComponent.vue";
 import ConfirmDeleteModal from "./ConfirmDeleteModal.vue";
 export default {
   components: {
     PageHeader,
     ActionButton,
+    ButtonComponent,
     ConfirmDeleteModal,
   },
   props: [
@@ -63,19 +62,22 @@ export default {
   data() {
     return {
       icons: {
-        faArrowsRotate,
+        faCheck,
         faChevronLeft,
         faTrash,
         faPlus,
-        faCopy,
       },
       isDragging: false,
+      isSaving: false,
       showDeleteModal: false,
     };
   },
   computed: {
     contentId() {
       return this.$route.params.id;
+    },
+    isNew() {
+      return this.contentId === "new";
     },
   },
   methods: {
@@ -138,6 +140,15 @@ export default {
       }
     },
     async updateItem() {
+      if (this.isSaving) return;
+      this.isSaving = true;
+      try {
+        await this.saveItem();
+      } finally {
+        this.isSaving = false;
+      }
+    },
+    async saveItem() {
       if (this.contentId === "new") {
         await this.createItem();
         return;

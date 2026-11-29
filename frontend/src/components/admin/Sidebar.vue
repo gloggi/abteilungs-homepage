@@ -8,14 +8,18 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <button
+      <div
         v-if="!isDesktop && !isOpen"
-        @click="isOpen = true"
-        class="fixed z-50 right-4 top-4 h-10 w-10 flex items-center justify-center rounded-md bg-gray-900/90 text-white shadow-lg border border-gray-700/50 backdrop-blur-xs hover:bg-gray-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-gray-500"
-        aria-label="Open Sidebar"
+        class="fixed right-4 top-4 z-50 rounded-md shadow-lg"
       >
-        <font-awesome-icon :icon="icons.faBars" class="h-5 w-5" />
-      </button>
+        <ButtonComponent
+          size="icon"
+          :aria-label="$t('dashboard.openMenu')"
+          @click="isOpen = true"
+        >
+          <font-awesome-icon :icon="icons.faBars" />
+        </ButtonComponent>
+      </div>
     </Transition>
 
     <Transition
@@ -235,9 +239,10 @@ import {
   faGauge,
 } from "@fortawesome/free-solid-svg-icons";
 import SidebarItem from "./SidebarItem.vue";
+import ButtonComponent from "./ButtonComponent.vue";
 
 export default {
-  components: { SidebarItem },
+  components: { SidebarItem, ButtonComponent },
   data() {
     return {
       isOpen: false,
