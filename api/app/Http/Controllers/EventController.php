@@ -6,10 +6,10 @@ use App\Http\Requests\StoreEventRequest;
 use App\Http\Requests\UpdateEventRequest;
 use App\Mail\EventInfo;
 use App\Models\Event;
-use App\Models\Group;
 use App\Models\Location;
 use App\Models\Setting;
 use Carbon\Carbon;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -122,41 +122,61 @@ class EventController extends Controller
     public function syncExternalEvents()
     {
         $setting = Setting::find(1);
-        $token = $setting->midata_api_key;
+        $token = $setting?->midata_api_key;
+        if (! $token) {
+            return response()->json(['message' => 'MiData API key not found'], 404);
+        }
         $user = Auth::user();
-        $midataIds = $user->groups->pluck('midata_id');
-        foreach ($midataIds as $midataId) {
-            $midataBaseUrl = config('services.midata.base_url');
-            $response = Http::get("{$midataBaseUrl}/de/groups/{$midataId}/events/simple.json?token={$token}");
+        $midataBaseUrl = config('services.midata.base_url');
+        $failedGroups = [];
+
+        foreach ($user->groups as $group) {
+            try {
+                $response = Http::timeout(30)->get("{$midataBaseUrl}/de/groups/{$group->midata_id}/events/simple.json?token={$token}");
+            } catch (ConnectionException $e) {
+                return response()->json(['message' => 'Could not connect to MiData'], 502);
+            }
+
+            if ($response->status() === 401 || $response->status() === 403) {
+                return response()->json(['message' => 'MiData API key is invalid or has insufficient permissions'], 502);
+            }
+
             $externalEvents = $response->json();
-            if (! array_key_exists('linked', $externalEvents)) {
+            if ($response->failed() || ! is_array($externalEvents)) {
+                $failedGroups[] = $group->name;
+
                 continue;
             }
-            $eventDatesMap = collect($externalEvents['linked']['event_dates'])->keyBy('id');
 
-            foreach ($externalEvents['events'] as $externalEvent) {
+            $eventDatesMap = collect($externalEvents['linked']['event_dates'] ?? [])->keyBy('id');
+
+            foreach ($externalEvents['events'] ?? [] as $externalEvent) {
                 $eventDateIds = $externalEvent['links']['dates'] ?? [];
-                $eventDate = collect($eventDateIds)->map(fn ($id) => $eventDatesMap->get($id))->first();
-                $locationId = Location::firstWhere('name', $eventDate['location'])->id ?? null;
+                $eventDate = collect($eventDateIds)->map(fn ($id) => $eventDatesMap->get($id))->filter()->first() ?? [];
+                $locationName = $eventDate['location'] ?? null;
+                $locationId = $locationName ? Location::firstWhere('name', $locationName)?->id : null;
                 $event = Event::updateOrCreate(
                     ['midata_id' => $externalEvent['id']],
                     [
                         'title' => $externalEvent['name'],
-                        'description' => $externalEvent['description'],
+                        'description' => $externalEvent['description'] ?? null,
                         'start_location_id' => $locationId,
                         'end_location_id' => $locationId,
-                        'external_application_link' => $externalEvent['external_application_link'],
-                        'start_time' => $eventDate['start_at'] ? Carbon::parse($eventDate['start_at']) : null,
-                        'end_time' => $eventDate['finish_at'] ? Carbon::parse($eventDate['finish_at']) : null,
+                        'external_application_link' => $externalEvent['external_application_link'] ?? null,
+                        'start_time' => ! empty($eventDate['start_at']) ? Carbon::parse($eventDate['start_at']) : null,
+                        'end_time' => ! empty($eventDate['finish_at']) ? Carbon::parse($eventDate['finish_at']) : null,
                         'user_id' => $user->id,
                     ]
                 );
-                $group = Group::where('midata_id', $midataId)->first();
                 $event->groups()->sync([$group->id]);
             }
+        }
 
-            $event->save();
-
+        if (! empty($failedGroups)) {
+            return response()->json([
+                'message' => 'Failed to fetch events from MiData for some groups',
+                'failed_groups' => $failedGroups,
+            ], 502);
         }
 
         return response()->json(['message' => 'External events synced successfully']);

@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateCampRequest;
 use App\Models\Camp;
 use App\Models\Setting;
 use Carbon\Carbon;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -117,24 +118,35 @@ class CampController extends Controller
     public function syncExternalCamps()
     {
         $setting = Setting::find(1);
-        $token = $setting->midata_api_key;
+        $token = $setting?->midata_api_key;
         if (! $token) {
             return response()->json(['message' => 'MiData API key not found'], 404);
         }
         $midataId = $setting->midata_id;
         $midataBaseUrl = config('services.midata.base_url');
-        $response = Http::get("{$midataBaseUrl}/de/groups/{$midataId}/events/camp.json?token={$token}");
+        try {
+            $response = Http::timeout(30)->get("{$midataBaseUrl}/de/groups/{$midataId}/events/camp.json?token={$token}");
+        } catch (ConnectionException $e) {
+            return response()->json(['message' => 'Could not connect to MiData'], 502);
+        }
+
+        if ($response->status() === 401 || $response->status() === 403) {
+            return response()->json(['message' => 'MiData API key is invalid or has insufficient permissions'], 502);
+        }
+
+        if ($response->failed() || ! is_array($response->json())) {
+            return response()->json(['message' => 'Failed to fetch camps from MiData'], 502);
+        }
+
         $externalCamps = $response->json();
 
-        $eventDatesMap = collect($externalCamps['linked']['event_dates'])->keyBy('id');
+        $eventDatesMap = collect($externalCamps['linked']['event_dates'] ?? [])->keyBy('id');
 
-        foreach ($externalCamps['events'] as $externalCamp) {
+        foreach ($externalCamps['events'] ?? [] as $externalCamp) {
             $eventDateIds = $externalCamp['links']['dates'] ?? [];
             $eventDate = collect($eventDateIds)->map(fn ($id) => $eventDatesMap->get($id))->first();
 
-            $cost = $externalCamp['cost'];
-            $numericCost = preg_replace('/[^0-9.]+/', '', $cost);
-            $floatCost = $cost === '' ? null : floatval($numericCost);
+            $floatCost = $this->parseCost($externalCamp['cost'] ?? null);
             Camp::updateOrCreate(
                 ['midata_id' => $externalCamp['id']],
                 [
@@ -148,14 +160,38 @@ class CampController extends Controller
                     'application_closing_at' => $externalCamp['application_closing_at'],
                     'application_conditions' => $externalCamp['application_conditions'],
                     'external_application_link' => $externalCamp['external_application_link'],
-                    'start_date' => $eventDate['start_at'] ? Carbon::parse($eventDate['start_at'])->toDateString() : null,
-                    'start_time' => $eventDate['start_at'] ? Carbon::parse($eventDate['start_at'])->toTimeString() : null,
-                    'finish_date' => $eventDate['finish_at'] ? Carbon::parse($eventDate['finish_at'])->toDateString() : null,
-                    'finish_time' => $eventDate['finish_at'] ? Carbon::parse($eventDate['finish_at'])->toTimeString() : null,
+                    'start_date' => ($eventDate['start_at'] ?? null) ? Carbon::parse($eventDate['start_at'])->toDateString() : null,
+                    'start_time' => ($eventDate['start_at'] ?? null) ? Carbon::parse($eventDate['start_at'])->toTimeString() : null,
+                    'finish_date' => ($eventDate['finish_at'] ?? null) ? Carbon::parse($eventDate['finish_at'])->toDateString() : null,
+                    'finish_time' => ($eventDate['finish_at'] ?? null) ? Carbon::parse($eventDate['finish_at'])->toTimeString() : null,
                 ]
             );
         }
 
         return response()->json(['message' => 'External camps synced successfully']);
+    }
+
+    private function parseCost($cost): ?float
+    {
+        if ($cost === null || is_numeric($cost)) {
+            return $cost === null ? null : round((float) $cost, 2);
+        }
+
+        $cost = preg_replace("/(?<=\d)['’`\s](?=\d{3})/u", '', (string) $cost);
+
+        if (! preg_match('/\d+(?:[.,]\d+)*/', $cost, $matches)) {
+            return null;
+        }
+
+        $number = $matches[0];
+
+        if (preg_match('/^(.*)[.,](\d{1,2})$/', $number, $parts)) {
+            $integer = preg_replace('/[.,]/', '', $parts[1]);
+            $value = (float) "{$integer}.{$parts[2]}";
+        } else {
+            $value = (float) preg_replace('/[.,]/', '', $number);
+        }
+
+        return $value > 999999.99 ? null : round($value, 2);
     }
 }

@@ -11,7 +11,7 @@ class UpdateCampRequest extends FormRequest
         return [
             'name' => 'sometimes|required|string|max:255',
             'custom_description' => 'nullable|string',
-            'cost' => 'nullable|numeric',
+            'cost' => 'nullable|numeric|min:0|max:999999.99',
             'maximum_participants' => 'nullable|integer',
             'participant_count' => 'sometimes|required|integer',
             'location' => 'nullable|string|max:255',

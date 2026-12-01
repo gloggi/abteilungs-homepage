@@ -132,6 +132,7 @@ export default {
         );
       } catch (e) {
         console.log(e);
+        this.notifyModel(this.name, "sync", true);
       }
     },
     async createEntity() {
