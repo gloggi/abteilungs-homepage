@@ -143,7 +143,7 @@ export default {
   },
   data() {
     return {
-      content: {},
+      content: { isVisible: true },
       sections: undefined,
       showModal: false,
       loadedKey: 0,

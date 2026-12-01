@@ -20,6 +20,7 @@ class UpdateSectionRequest extends FormRequest
             'files' => 'nullable|array',
             'files.*' => 'nullable',
             'sort' => 'nullable|integer',
+            'is_visible' => 'nullable|boolean',
         ];
     }
 }

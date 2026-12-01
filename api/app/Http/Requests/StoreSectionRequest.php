@@ -18,6 +18,7 @@ class StoreSectionRequest extends FormRequest
             'files' => 'nullable|array',
             'files.*' => 'integer|exists:files,id',
             'sort' => 'nullable|integer',
+            'is_visible' => 'nullable|boolean',
         ];
     }
 }

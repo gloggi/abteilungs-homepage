@@ -120,7 +120,7 @@ export default {
   },
   data() {
     return {
-      content: {},
+      content: { isVisible: true },
       loadedKey: 0,
       errors: {},
       icons: {

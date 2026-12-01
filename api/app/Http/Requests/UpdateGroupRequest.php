@@ -24,6 +24,7 @@ class UpdateGroupRequest extends FormRequest
             'successors' => 'nullable|array',
             'successors.*' => 'integer|exists:groups,id',
             'enable_group_page' => 'boolean',
+            'is_visible' => 'boolean',
             'external_link' => 'nullable|string|max:255',
             'group_leader_id' => 'nullable|integer|exists:users,id',
         ];
