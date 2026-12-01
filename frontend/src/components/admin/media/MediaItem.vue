@@ -121,7 +121,10 @@ export default {
     getThumbnail(file) {
       if (!file.thumbnail) return "";
       if (file.thumbnail.startsWith("http")) return file.thumbnail;
-      return `${this.backendURL}${file.thumbnail}`;
+      const version = file.updatedAt
+        ? `?v=${encodeURIComponent(file.updatedAt)}`
+        : "";
+      return `${this.backendURL}${file.thumbnail}${version}`;
     },
     getFileIcon(file) {
       const ext = file.extension.toLowerCase();

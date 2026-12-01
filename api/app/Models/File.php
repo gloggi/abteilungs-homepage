@@ -13,7 +13,7 @@ class File extends Model
         'name',
         'path',
         'group_id',
-
+        'category',
     ];
 
     public function groups()

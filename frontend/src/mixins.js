@@ -51,13 +51,15 @@ export const mixin = {
     formatDateTime(datetime) {
       return format(new Date(datetime), "dd.MM.yyyy HH:mm");
     },
-    async callApi(method, url, data, options) {
+    async callApi(method, url, data, options = {}) {
       try {
+        const { params, ...axiosOptions } = options;
         const response = await api({
           method,
           url,
           data: this.camelToSnakeObject(data),
-          ...this.camelToSnakeObject(options),
+          ...axiosOptions,
+          params: this.camelToSnakeObject(params),
         });
         response.data = this.snakeToCamelObject(response.data);
         return response;
@@ -67,6 +69,20 @@ export const mixin = {
         }
         throw error;
       }
+    },
+    uploadToApi(url, file, { fields = {}, onProgress, signal } = {}) {
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+      Object.entries(fields).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) formData.append(key, value);
+      });
+      return this.callApi("post", url, formData, {
+        timeout: 0,
+        signal,
+        onUploadProgress: (event) => {
+          if (onProgress && event.total) onProgress(event.loaded / event.total);
+        },
+      });
     },
     notifyUser(message, error = false) {
       if (typeof message === "object") {

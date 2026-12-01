@@ -53,15 +53,24 @@
       v-if="showModal && selectedFile"
       :file="selectedFile"
       :cacheBust="cacheBust"
+      :replacing="replacing"
+      :replaceProgress="replaceProgress"
       @close="closeModal"
       @update="updateFile"
       @delete="confirmDelete(selectedFile)"
       @replace="replaceFile"
     />
 
-    <Modal v-if="showUploadModal" @close="showUploadModal = false">
-      <h2 class="text-xl font-bold mb-4">{{ $t("dashboard.uploadFile") }}</h2>
-      <DragAndDropUpload @uploadedFile="onUploaded" />
+    <Modal
+      v-if="showUploadModal"
+      :title="$t('dashboard.uploadFile')"
+      size="lg"
+      @close="closeUploadModal"
+    >
+      <DragAndDropUpload
+        @busy="uploadBusy = $event"
+        @finished="onUploadsFinished"
+      />
     </Modal>
 
     <ConfirmDeleteModal
@@ -85,6 +94,11 @@ import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import ButtonComponent from "../../components/admin/ButtonComponent.vue";
 import ConfirmDeleteModal from "../../components/admin/ConfirmDeleteModal.vue";
+import {
+  getUploadErrorMessage,
+  loadUploadLimits,
+  validateUploadFile,
+} from "../../utils/uploadUtils";
 
 export default {
   components: {
@@ -110,6 +124,10 @@ export default {
       loading: false,
       showModal: false,
       showUploadModal: false,
+      uploadBusy: false,
+      replacing: false,
+      replaceProgress: 0,
+      requestId: 0,
       showDeleteModal: false,
       selectedFile: null,
       fileToDelete: null,
@@ -159,6 +177,8 @@ export default {
   },
   methods: {
     resetAndLoad() {
+      this.requestId++;
+      this.loading = false;
       this.currentPage = 1;
       this.files = [];
       this.total = 0;
@@ -168,6 +188,7 @@ export default {
     async loadMore() {
       if (this.loading || !this.hasMorePages) return;
 
+      const requestId = this.requestId;
       this.loading = true;
       try {
         const params = {
@@ -184,6 +205,7 @@ export default {
         }
 
         const response = await this.callApi("get", "/files", null, { params });
+        if (requestId !== this.requestId) return;
         if (response.status == 204) {
           this.currentPage = 1;
           this.files = [];
@@ -200,10 +222,11 @@ export default {
         this.perPage = response.data.perPage;
         this.currentPage++;
       } catch (e) {
+        if (requestId !== this.requestId) return;
         console.error(e);
         this.notifyUser(this.$t("dashboard.noFilesFound"), "error");
       } finally {
-        this.loading = false;
+        if (requestId === this.requestId) this.loading = false;
       }
     },
 
@@ -233,10 +256,17 @@ export default {
       this.resetAndLoad();
     },
 
-    onUploaded() {
-      this.resetAndLoad();
-      this.notifyUser(this.$t("dashboard.uploaded"));
+    closeUploadModal() {
+      if (this.uploadBusy) {
+        this.notifyUser(this.$t("dashboard.upload.waitForUploads"), true);
+        return;
+      }
       this.showUploadModal = false;
+    },
+
+    onUploadsFinished({ succeeded, failed }) {
+      if (succeeded.length > 0) this.resetAndLoad();
+      if (failed === 0) this.showUploadModal = false;
     },
 
     openFile(file) {
@@ -304,25 +334,38 @@ export default {
     },
 
     async replaceFile(file) {
+      if (this.replacing || !this.selectedFile) return;
+      const original = this.selectedFile;
+      const allowed = [original.extension.toLowerCase()];
+      if (allowed.includes("jpg") || allowed.includes("jpeg")) {
+        allowed.push("jpg", "jpeg");
+      }
+      const { maxSize } = await loadUploadLimits(this.callApi);
+      const error = validateUploadFile(file, this.$t, allowed, maxSize);
+      if (error) {
+        this.notifyUser(error, true);
+        return;
+      }
+
+      this.replacing = true;
+      this.replaceProgress = 0;
       try {
-        const formData = new FormData();
-        formData.append("file", file, file.name);
-        formData.append("category", "test");
-
-        await this.callApi("post", `/files/${this.selectedFile.id}`, formData);
-
-        // As the controller doesn't return the updated file object, we just trigger a full reload
-        // to ensure we have the correct thumbnail and file path.
-        this.resetAndLoad();
-
+        const response = await this.uploadToApi(`/files/${original.id}`, file, {
+          onProgress: (progress) => (this.replaceProgress = progress),
+        });
+        const updated = response.data;
+        const index = this.files.findIndex((f) => f.id === updated.id);
+        if (index !== -1) this.files[index] = updated;
+        if (this.selectedFile?.id === updated.id) this.selectedFile = updated;
         this.cacheBust = Date.now();
-        this.notifyUser(this.$t("dashboard.itemUpdated"));
+        this.notifyUser(
+          this.$t("dashboard.notifications.updated", { name: updated.name }),
+        );
       } catch (e) {
         console.error(e);
-        this.notifyUser(
-          e.response?.data?.message || "Error replacing file",
-          "error",
-        );
+        this.notifyUser(getUploadErrorMessage(e, this.$t, maxSize), true);
+      } finally {
+        this.replacing = false;
       }
     },
   },

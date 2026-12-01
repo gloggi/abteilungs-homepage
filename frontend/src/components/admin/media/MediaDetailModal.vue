@@ -36,8 +36,8 @@
           />
         </audio>
         <img
-          v-else
-          :src="`${backendURL}${file.thumbnail}`"
+          v-else-if="file.thumbnail"
+          :src="`${backendURL}${file.thumbnail}?cb=${cacheBust}`"
           class="max-h-full w-auto rounded-md"
         />
       </Card>
@@ -88,7 +88,48 @@
               <h3 class="font-medium text-gray-900 border-b pb-2">
                 {{ $t("dashboard.replaceFile") }}
               </h3>
-              <DragAndDropField @droppedFile="$emit('replace', $event)" />
+              <DragAndDropField
+                :multiple="false"
+                :accept="replaceAccept"
+                :disabled="replacing"
+                :hint="replaceAccept.toUpperCase().replaceAll('.', '')"
+                @droppedFile="$emit('replace', $event)"
+              />
+              <div v-if="replacing" class="space-y-1.5" aria-live="polite">
+                <div
+                  class="flex items-center justify-between text-xs text-gray-500"
+                >
+                  <span>
+                    <font-awesome-icon
+                      :icon="icons.spinner"
+                      spin
+                      class="mr-1.5"
+                    />
+                    {{
+                      replaceProgress >= 1
+                        ? $t("dashboard.upload.processing")
+                        : $t("dashboard.upload.replacing")
+                    }}
+                  </span>
+                  <span class="tabular-nums">
+                    {{ Math.round(replaceProgress * 100) }} %
+                  </span>
+                </div>
+                <div
+                  class="h-1.5 w-full overflow-hidden rounded-full bg-gray-100"
+                  role="progressbar"
+                  :aria-label="$t('dashboard.replaceFile')"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  :aria-valuenow="Math.round(replaceProgress * 100)"
+                >
+                  <div
+                    class="h-full rounded-full bg-gray-900 transition-[width] duration-200"
+                    :class="{ 'animate-pulse': replaceProgress >= 1 }"
+                    :style="{ width: `${Math.round(replaceProgress * 100)}%` }"
+                  ></div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -128,7 +169,7 @@ import DragAndDropField from "../DragAndDropField.vue";
 import ButtonComponent from "../ButtonComponent.vue";
 import ActionButton from "../ActionButton.vue";
 import { format as formatDate } from "date-fns";
-import { faTrash, faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faCheck, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 export default {
@@ -150,6 +191,8 @@ export default {
       required: true,
     },
     cacheBust: [Number, String],
+    replacing: { type: Boolean, default: false },
+    replaceProgress: { type: Number, default: 0 },
   },
   data() {
     return {
@@ -157,12 +200,19 @@ export default {
       icons: {
         trash: faTrash,
         save: faCheck,
+        spinner: faSpinner,
       },
     };
   },
   watch: {
     file(newVal) {
       this.localFile = { ...newVal };
+    },
+  },
+  computed: {
+    replaceAccept() {
+      const ext = (this.file.extension || "").toLowerCase();
+      return ext === "jpg" || ext === "jpeg" ? ".jpg,.jpeg" : `.${ext}`;
     },
   },
   methods: {

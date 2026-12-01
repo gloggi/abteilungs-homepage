@@ -1,14 +1,18 @@
 <template>
   <Modal @close="close" :title="$t('dashboard.files')" size="5xl">
     <div class="flex flex-col space-y-4">
-      <DragAndDropUpload @uploadedFile="handleUpload" />
+      <DragAndDropUpload
+        :category="category"
+        :extensions="extensions"
+        @finished="handleUploadsFinished"
+      />
 
       <SelectMediaGrid
         :key="gridKey"
         :extensions="extensions"
         :maxSelect="maxSelect"
         :category="category"
-        :pre-selected="preSelected"
+        :pre-selected="selected"
         @selectItems="selectItemsHandler"
       />
     </div>
@@ -85,12 +89,21 @@ export default {
     close() {
       this.$emit("close", true);
     },
-    handleUpload() {
+    handleUploadsFinished({ succeeded }) {
+      if (succeeded.length === 0) return;
+      const uploaded = succeeded.filter(
+        (file) =>
+          this.extensions.length === 0 ||
+          this.extensions
+            .map((e) => e.toLowerCase())
+            .includes(file.extension?.toLowerCase()),
+      );
+      this.selected = [...this.selected, ...uploaded].slice(-this.maxSelect);
       this.gridKey++;
     },
   },
   created() {
-    this.selected = this.preSelected || [];
+    this.selected = [...(this.preSelected || [])];
   },
 };
 </script>
