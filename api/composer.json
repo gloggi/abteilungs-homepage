@@ -17,7 +17,7 @@
         "sentry/sentry-laravel": "^4.24",
         "spatie/laravel-permission": "^6.2",
         "spatie/pdf-to-image": "^3.2",
-        "symfony/html-sanitizer": "^7.3"
+        "symfony/html-sanitizer": "^8.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
