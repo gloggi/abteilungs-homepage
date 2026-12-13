@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePageRequest;
 use App\Http\Requests\UpdatePageRequest;
+use App\Models\Group;
 use App\Models\Page;
 use App\Models\TextItem;
 use App\Services\PageItemService;
@@ -44,12 +45,21 @@ class PageController extends Controller
         return response()->json($pages);
     }
 
+    private function findGroupPage($groupRoute)
+    {
+        $group = Group::whereHas('page')->get()->first(fn ($group) => $group->route === $groupRoute);
+
+        return $group?->page;
+    }
+
     public function show($id, Request $request)
     {
         if ($id === '0') {
             $page = Page::whereNull('route')->orWhereIn('route', ['0', 'home', ''])->orderByRaw('CASE WHEN route IS NULL THEN 0 ELSE 1 END')->first();
+        } elseif ($request->boolean('group')) {
+            $page = $this->findGroupPage($id) ?? Page::where('route', $id)->first();
         } else {
-            $page = Page::where('id', $id)->orWhere('route', $id)->first();
+            $page = Page::where('id', $id)->orWhere('route', $id)->first() ?? $this->findGroupPage($id);
         }
 
         if (! $page) {

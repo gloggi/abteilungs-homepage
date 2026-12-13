@@ -42,6 +42,9 @@ export default {
         });
         if (response.status === 200) {
           localStorage.setItem(this.route || "0", response.data.token);
+          if (this.$route.name === "GroupPage") {
+            localStorage.setItem(this.$route.params.id, response.data.token);
+          }
           this.$router.go();
         }
       } catch {

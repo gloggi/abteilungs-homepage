@@ -46,7 +46,8 @@ export default {
   methods: {
     async routeHandler() {
       let pageRoute;
-      if (this.$route.name == "GroupPage") {
+      const isGroupPage = this.$route.name == "GroupPage";
+      if (isGroupPage) {
         pageRoute = this.$route.path.split(
           `/${this.$t("page.groupPagePath")}/`,
         )[1];
@@ -56,18 +57,19 @@ export default {
           pageRoute = 0;
         }
       }
-      await this.getPage(pageRoute);
+      await this.getPage(pageRoute, isGroupPage);
       this.group = undefined;
       this.pageKey++;
     },
-    async getPage(pageRoute) {
+    async getPage(pageRoute, isGroupPage = false) {
       const token = localStorage.getItem(pageRoute);
+      const params = isGroupPage ? { token, group: 1 } : { token };
       try {
         const response = await this.callApi(
           "get",
           `/pages/${pageRoute}`,
           {},
-          { params: { token } },
+          { params },
         );
         this.page = response.data;
       } catch {
