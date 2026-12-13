@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Group;
 use App\Models\Setting;
 use App\Models\User;
+use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -19,7 +20,17 @@ class AuthController extends Controller
 
     public function handleProviderCallback(Request $request)
     {
-        $tokenResponse = Socialite::driver('midata')->getAccessTokenResponse($request->code);
+        $request->validate(['code' => 'required|string']);
+
+        try {
+            $tokenResponse = Socialite::driver('midata')->getAccessTokenResponse($request->code);
+        } catch (ClientException) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid or expired authorization code',
+            ], 401);
+        }
+
         $accessToken = $tokenResponse['access_token'];
         $midataUser = Socialite::driver('midata')->userFromToken($accessToken);
 

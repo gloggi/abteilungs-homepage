@@ -396,6 +396,7 @@ export const messages = {
         syncError: "Fehler beim Synchronisieren von {name}",
         uploadError: "Fehler beim Hochladen von {name}",
         generalError: "Ein unerwarteter Fehler ist aufgetreten",
+        loginFailed: "Login fehlgeschlagen, bitte versuche es erneut",
       },
       raisenowTwint: "RaiseNow TWINT",
     },

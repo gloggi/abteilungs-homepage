@@ -90,17 +90,23 @@ export default {
       if (!code) {
         return;
       }
-      const response = await this.callApi("post", "/auth/midata/callback", {
-        code,
-      });
-      localStorage.setItem("token", response.data.token);
-      await this.$store.dispatch("user/getUser");
-      this.$router.push("/dashboard");
+      await this.$router.replace({ query: {} });
+      try {
+        const response = await this.callApi("post", "/auth/midata/callback", {
+          code,
+        });
+        localStorage.setItem("token", response.data.token);
+        await this.$store.dispatch("user/getUser");
+        this.$router.replace("/dashboard");
+      } catch {
+        this.notifyUser(this.$t("dashboard.notifications.loginFailed"), true);
+      }
     },
   },
   created() {
     if (this.isUnitLeader || this.isAdmin) {
-      this.$router.push("/dashboard");
+      this.$router.replace("/dashboard");
+      return;
     }
     this.handleOAuthCode();
   },
