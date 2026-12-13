@@ -49,6 +49,10 @@ export default {
   async created() {
     await this.$store.dispatch("settings/getSettings");
     await this.$store.dispatch("user/getUser");
+    if (!localStorage.token) {
+      this.$router.push("/login");
+      return;
+    }
     if (!(this.isAdmin || this.isUnitLeader)) {
       this.$router.push("/login");
       this.notifyUser(

@@ -24,6 +24,9 @@ class EventController extends Controller
         $groupId = $request->input('group_id');
         $currentDateTime = now();
         $user = Auth::user();
+        if ($request->has('dashboard') && ! $user) {
+            abort(401);
+        }
 
         $query = Event::with(['startLocation', 'endLocation', 'groups', 'files', 'user']);
         if ($request->has('search')) {

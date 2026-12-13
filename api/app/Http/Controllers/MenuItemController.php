@@ -80,6 +80,11 @@ class MenuItemController extends Controller
     public function destroy($id)
     {
         $menuItem = MenuItem::find($id);
+
+        if (! $menuItem) {
+            return response()->json(['message' => 'MenuItem not found'], 404);
+        }
+
         $menuItem->delete();
 
         return response()->json('MenuItem removed successfully');

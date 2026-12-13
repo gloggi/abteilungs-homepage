@@ -21,6 +21,9 @@ class CampController extends Controller
         $groupId = $request->input('group_id');
         $currentDateTime = now();
         $user = Auth::user();
+        if ($request->has('dashboard') && ! $user) {
+            abort(401);
+        }
 
         $query = Camp::with(['groups', 'files']);
 

@@ -22,6 +22,9 @@ class FaqController extends Controller
         }
         $query = $query->with('questions');
         $user = Auth::user();
+        if ($request->has('dashboard') && ! $user) {
+            abort(401);
+        }
         if ($request->has('dashboard') && ! $user->hasRole('admin')) {
             $groupIds = $user->groups->pluck('id');
             $query->whereIn('group_id', $groupIds);

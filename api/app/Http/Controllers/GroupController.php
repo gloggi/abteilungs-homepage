@@ -13,6 +13,9 @@ class GroupController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+        if ($request->has('dashboard') && ! $user) {
+            abort(401);
+        }
         $query = Group::query();
         $query = $query->select('groups.*')
             ->with(['file', 'section', 'predecessors', 'successors', 'parent', 'groupLeader'])
@@ -21,7 +24,7 @@ class GroupController extends Controller
 
         if ($request->has('search')) {
             $groupSearchResults = Group::search($request->input('search'))->get()->pluck('id');
-            $userGroups = $user->groups->pluck('id');
+            $userGroups = $user ? $user->groups->pluck('id') : collect();
             $query->whereIn('groups.id', $groupSearchResults->merge($userGroups));
         } elseif ($request->has('dashboard') && $user->hasRole('unitleader')) {
             $query = $query->whereIn('groups.id', $user->groups->pluck('id'));
@@ -57,12 +60,12 @@ class GroupController extends Controller
 
             $group = $filteredGroups->first();
         }
-        if ($group->page) {
-            $group->page->page_items = $group->page->getAllItems();
-        }
-
         if (! $group) {
             return response()->json(['message' => 'Group not found'], 404);
+        }
+
+        if ($group->page) {
+            $group->page->page_items = $group->page->getAllItems();
         }
 
         return response()->json($group);

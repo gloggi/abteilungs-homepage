@@ -34,7 +34,7 @@ export const user = {
     },
   },
   actions: {
-    async getUser({ commit }) {
+    async getUser({ commit, dispatch }) {
       try {
         const response = await api.get("user/info");
         const user = snakeToCamelObject(response.data);
@@ -47,8 +47,10 @@ export const user = {
         commit("setAdmin", isAdmin);
         commit("setUnitLeader", isUnitLeader || isAdmin);
         commit("setGroups", user.groups);
-      } catch {
-        console.log("User not logged in");
+      } catch (error) {
+        if (error.response?.status === 401) {
+          dispatch("logout");
+        }
       }
     },
     logout({ commit }) {
