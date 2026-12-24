@@ -40,7 +40,7 @@
     "@tiptap/pm": "^3.31.4",
     "@tiptap/starter-kit": "^3.31.4",
     "@tiptap/vue-3": "^3.31.4",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "date-fns": "^3.0.6",
     "dompurify": "^3.5.0",
     "gsap": "^3.12.4",
